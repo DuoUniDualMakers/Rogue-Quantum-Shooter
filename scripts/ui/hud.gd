@@ -20,6 +20,7 @@ const STATE_STYLE := {
 @onready var _xp_bar: ProgressBar = $XpBar
 @onready var _xp_level_chip: Panel = $XpLevelChip
 @onready var _xp_level_label: Label = $XpLevelChip/XpLevelLabel
+@onready var _weapon_icon: TextureRect = $InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon
 @onready var _level_up_label: Label = $LevelUpLabel
 @onready var _level_up_burst: GPUParticles2D = $LevelUpBurst
 @onready var escape_label: Label = $EscapeLabel
@@ -69,6 +70,7 @@ func _ready() -> void:
 	_timer_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 1.0, 0.62, 1.0), 0.22))
 	_xp_level_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 0.85, 1.0, 1.0), 0.22))
 	_luck_widget.visible = false
+	_weapon_icon.texture = Weapons.equipped.texture
 
 
 func _process(_delta: float) -> void:

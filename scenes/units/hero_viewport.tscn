@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/hero_3d.gd" id="1_hero"]
+
+[sub_resource type="Environment" id="Environment_hero"]
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.78, 0.88, 1)
+ambient_light_energy = 1.0
+
+[node name="HeroViewport" type="SubViewport"]
+transparent_bg = true
+size = Vector2i(128, 128)
+render_target_update_mode = 4
+
+[node name="Hero3D" type="Node3D" parent="."]
+script = ExtResource("1_hero")
+
+[node name="GunPivot" type="Node3D" parent="Hero3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 4.5, 4.2)
+rotation_degrees = Vector3(-46, 0, 0)
+fov = 28.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_hero")

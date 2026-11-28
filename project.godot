@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 Settings="*res://scripts/autoload/settings.gd"
+Weapons="*res://scripts/autoload/weapons.gd"
 
 [display]
 

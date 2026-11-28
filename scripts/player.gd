@@ -1,7 +1,8 @@
 extends CharacterBody2D
 
 @onready var muzzle: Marker2D = $Gun/Muzzle
-@onready var animated_sprite_2d: AnimatedSprite2D = $AnimatedSprite2D
+@onready var gun: Node2D = $Gun
+@onready var hero_3d: Node3D = $HeroViewport/Hero3D
 @onready var gun_sound: AudioStreamPlayer2D = $Gun/GunSound
 @onready var bullet_particles: GPUParticles2D = $Gun/BulletParticles
 
@@ -9,6 +10,8 @@ extends CharacterBody2D
 const BULLET_PARTICLE = preload("uid://bcd2khv5ox1be")
 
 const SPEED = 300.0
+const GUN_ORBIT_RADIUS := 42.0
+const GUN_AIM_SNAP := 8.0
 
 var last_direction: Vector2 = Vector2.DOWN
 var is_shooting: bool = false
@@ -43,12 +46,16 @@ var _rng := RandomNumberGenerator.new()
 var _quantum: QuantumState
 var _luck := LuckMeter.new()
 var _time_since_kill := 0.0
+var _gun_angle := 0.0
 
 
 func _ready() -> void:
 	_rng.randomize()
 	_quantum = QuantumState.new(_rng)
 	_luck.filled.connect(_on_luck_filled)
+	fire_rate = Weapons.equipped.fire_rate
+	hero_3d.set_skin(Settings.hero_model_path())
+	hero_3d.set_gun(Weapons.equipped.mesh)
 
 func _physics_process(delta: float) -> void:
 	
@@ -65,6 +72,7 @@ func _physics_process(delta: float) -> void:
 	
 	process_movement()
 	process_animation()
+	process_gun(delta)
 	move_and_slide()
 
 # ---------------------
@@ -90,32 +98,17 @@ func process_movement() -> void:
 	
 
 func process_animation() -> void:
+	hero_3d.set_moving(velocity != Vector2.ZERO)
 	if velocity != Vector2.ZERO:
-		play_animation("running", last_direction)
-	else:
-		play_animation("idle", last_direction)
+		hero_3d.set_facing(velocity.angle())
 
 
-func play_animation(prefix: String, dir: Vector2) -> void:
-	if dir.x > 0:
-		if dir.y < 0:
-			animated_sprite_2d.play(prefix + "_north_east")
-		elif dir.y > 0:
-			animated_sprite_2d.play(prefix + "_south_east")
-		else:
-			animated_sprite_2d.play(prefix + "_east")
-	elif dir.x < 0:
-		if dir.y < 0:
-			animated_sprite_2d.play(prefix + "_north_west")
-		elif dir.y > 0:
-			animated_sprite_2d.play(prefix + "_south_west")
-		else:
-			animated_sprite_2d.play(prefix + "_west")
-	else:
-		if dir.y < 0:
-			animated_sprite_2d.play(prefix + "_north")
-		else:
-			animated_sprite_2d.play(prefix + "_south")
+func process_gun(delta: float) -> void:
+	var mouse := get_global_mouse_position()
+	_gun_angle = lerp_angle(_gun_angle, (mouse - global_position).angle(), minf(GUN_AIM_SNAP * delta, 1.0))
+	gun.position = Vector2.RIGHT.rotated(_gun_angle) * GUN_ORBIT_RADIUS
+	gun.rotation = (mouse - gun.global_position).angle()
+	hero_3d.set_gun_angle(_gun_angle)
 		
 	
 
@@ -136,6 +129,7 @@ func shoot() -> void:
 	direction = direction.rotated(spread)
 
 	var bullet = bullet_scene.instantiate()
+	bullet.damage = Weapons.equipped.damage
 	get_tree().current_scene.add_child(bullet)
 
 	bullet.setup(muzzle.global_position, direction)

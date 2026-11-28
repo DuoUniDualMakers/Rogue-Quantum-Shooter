@@ -410,35 +410,14 @@ custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="PistolIcon" type="Control" parent="InventoryWeapons/WeaponsGrid/WeaponSlot1"]
-offset_left = 6.0
-offset_top = 10.0
-offset_right = 36.0
-offset_bottom = 32.0
-
-[node name="Slide" type="ColorRect" parent="InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon"]
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 28.0
-offset_bottom = 10.0
-mouse_filter = 2
-color = Color(0.78, 0.84, 0.9, 1)
-
-[node name="Barrel" type="ColorRect" parent="InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon"]
-offset_left = 24.0
-offset_top = 6.0
-offset_right = 30.0
-offset_bottom = 10.0
-mouse_filter = 2
-color = Color(0.55, 0.62, 0.7, 1)
-
-[node name="Grip" type="ColorRect" parent="InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon"]
-offset_left = 4.0
-offset_top = 10.0
-offset_right = 13.0
-offset_bottom = 22.0
-mouse_filter = 2
-color = Color(0.35, 0.4, 0.48, 1)
+[node name="PistolIcon" type="TextureRect" parent="InventoryWeapons/WeaponsGrid/WeaponSlot1"]
+texture_filter = 1
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 39.0
+offset_bottom = 39.0
+expand_mode = 1
+stretch_mode = 5
 
 [node name="WeaponSlot2" type="Panel" parent="InventoryWeapons/WeaponsGrid"]
 custom_minimum_size = Vector2(42, 42)

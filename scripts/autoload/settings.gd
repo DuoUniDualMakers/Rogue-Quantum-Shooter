@@ -2,10 +2,22 @@ extends Node
 
 const SETTINGS_PATH := "user://settings.cfg"
 
+const SKINS := {
+	"Soldier": "Soldier_Male",
+	"Ninja": "Ninja_Male",
+	"Suit": "Suit_Male",
+	"Cowboy": "Cowboy_Male",
+}
+
 var master_volume := 1.0
 var fullscreen := false
 var resolution := Vector2i(1152, 648)
 var auto_fire := false
+var selected_skin := "Soldier_Male"
+
+
+func hero_model_path() -> String:
+	return "res://assets/3d/quaternius/characters/%s.gltf" % selected_skin
 
 
 func _ready() -> void:
@@ -21,6 +33,7 @@ func load_settings(path: String = SETTINGS_PATH) -> void:
 	fullscreen = config.get_value("display", "fullscreen", fullscreen)
 	resolution = config.get_value("display", "resolution", resolution)
 	auto_fire = config.get_value("gameplay", "auto_fire", auto_fire)
+	selected_skin = config.get_value("gameplay", "selected_skin", selected_skin)
 
 
 func save_settings(path: String = SETTINGS_PATH) -> void:
@@ -29,6 +42,7 @@ func save_settings(path: String = SETTINGS_PATH) -> void:
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "resolution", resolution)
 	config.set_value("gameplay", "auto_fire", auto_fire)
+	config.set_value("gameplay", "selected_skin", selected_skin)
 	config.save(path)
 
 

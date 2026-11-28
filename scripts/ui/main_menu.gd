@@ -8,6 +8,7 @@ const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 9
 @onready var _play_button: Button = $MainPanel/PlayButton
 @onready var _volume_slider: HSlider = $SettingsPanel/Content/VolumeRow/VolumeSlider
 @onready var _resolution_option: OptionButton = $SettingsPanel/Content/ResolutionRow/ResolutionOption
+@onready var _skin_option: OptionButton = $SettingsPanel/Content/SkinRow/SkinOption
 @onready var _fullscreen_check: CheckBox = $SettingsPanel/Content/FullscreenCheck
 @onready var _auto_fire_check: CheckBox = $SettingsPanel/Content/AutoFireCheck
 
@@ -24,12 +25,18 @@ func _ready() -> void:
 		_resolution_option.add_item("%d x %d" % [res.x, res.y])
 	_resolution_option.select(RESOLUTIONS.find(Settings.resolution))
 
+	var skin_names: Array = Settings.SKINS.keys()
+	for skin_name in skin_names:
+		_skin_option.add_item(skin_name)
+	_skin_option.select(skin_names.find(_current_skin_name()))
+
 	_volume_slider.value = Settings.master_volume
 	_fullscreen_check.button_pressed = Settings.fullscreen
 	_auto_fire_check.button_pressed = Settings.auto_fire
 
 	_volume_slider.value_changed.connect(_on_volume_changed)
 	_resolution_option.item_selected.connect(_on_resolution_selected)
+	_skin_option.item_selected.connect(_on_skin_selected)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	_auto_fire_check.toggled.connect(_on_auto_fire_toggled)
 
@@ -60,6 +67,18 @@ func _on_volume_changed(value: float) -> void:
 func _on_resolution_selected(index: int) -> void:
 	Settings.resolution = RESOLUTIONS[index]
 	Settings.apply()
+	Settings.save_settings()
+
+
+func _current_skin_name() -> String:
+	for skin_name in Settings.SKINS:
+		if Settings.SKINS[skin_name] == Settings.selected_skin:
+			return skin_name
+	return ""
+
+
+func _on_skin_selected(index: int) -> void:
+	Settings.selected_skin = Settings.SKINS.values()[index]
 	Settings.save_settings()
 
 
