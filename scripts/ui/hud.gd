@@ -1,18 +1,27 @@
 class_name Hud
 extends CanvasLayer
 
-const STATE_TEXT := {
-	QuantumState.State.ALIVE: "|1> alive",
-	QuantumState.State.MINUS: "|-> safe",
-	QuantumState.State.PLUS: "|+> doomed",
-	QuantumState.State.DEAD: "|0> dead",
+const URGENT_TIME := 15.0
+const STATE_STYLE := {
+	QuantumState.State.ALIVE: ["|1>", "ALIVE", Color(0.45, 1.0, 0.6, 1.0)],
+	QuantumState.State.MINUS: ["|->", "SAFE", Color(0.5, 0.85, 1.0, 1.0)],
+	QuantumState.State.PLUS: ["|+>", "DOOMED", Color(1.0, 0.45, 0.4, 1.0)],
+	QuantumState.State.DEAD: ["|0>", "DEAD", Color(0.6, 0.6, 0.6, 1.0)],
 }
 
-@onready var _state_label: Label = $StateLabel
+@onready var _state_panel: Panel = $StateWidget
+@onready var _state_symbol: Label = $StateWidget/StateSymbol
+@onready var _state_name: Label = $StateWidget/StateName
 @onready var _game_over_label: Label = $GameOverLabel
 @onready var x_gate_label: Label = $XGateLabel
 @onready var entanglement_result_label: Label = $EntanglementResult
-@onready var timer_label: Label = $TimerLabel
+@onready var _timer_chip: Panel = $TimerChip
+@onready var _timer_value: Label = $TimerChip/TimerValue
+@onready var _xp_bar: ProgressBar = $XpBar
+@onready var _xp_level_chip: Panel = $XpLevelChip
+@onready var _xp_level_label: Label = $XpLevelChip/XpLevelLabel
+@onready var _level_up_label: Label = $LevelUpLabel
+@onready var _level_up_burst: GPUParticles2D = $LevelUpBurst
 @onready var escape_label: Label = $EscapeLabel
 @onready var glitch_timer: Timer = $EscapeTimer
 @onready var _luck_label: Label = $LuckWidget/LuckLabel
@@ -34,6 +43,7 @@ const FLIP_TOKENS := [
 const FLIP_GAP := 24.0
 var entanglement_timer: Timer
 var luck_flip_timer: Timer
+var _current_state: QuantumState.State = QuantumState.State.ALIVE
 
 # Store the original position so the glitch can jump back to it
 var original_label_pos: Vector2
@@ -54,6 +64,19 @@ func _ready() -> void:
 	original_label_pos = escape_label.position
 	# Connect the timer
 	glitch_timer.timeout.connect(_on_glitch_timer_timeout)
+	_state_panel.pivot_offset = Vector2(120, 44)
+	_state_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.45, 1.0, 0.6, 1.0), 0.22))
+	_timer_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 1.0, 0.62, 1.0), 0.22))
+	_xp_level_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 0.85, 1.0, 1.0), 0.22))
+
+
+func _process(_delta: float) -> void:
+	var in_superposition := _current_state == QuantumState.State.PLUS \
+		or _current_state == QuantumState.State.MINUS
+	if in_superposition:
+		_state_symbol.modulate.a = 0.8 + 0.2 * (sin(Time.get_ticks_msec() * 0.008) * 0.5 + 0.5)
+	else:
+		_state_symbol.modulate.a = 1.0
 
 func _on_entanglement_timer_timeout() -> void:
 	entanglement_result_label.visible = false
@@ -112,13 +135,49 @@ func _on_luck_flip_timer_timeout() -> void:
 	tween.tween_callback(_flip_panel.hide)
 
 func show_state(state: QuantumState.State) -> void:
-	_state_label.text = STATE_TEXT.get(state, "unknown")
+	_current_state = state
+	var style_data: Array = STATE_STYLE.get(state, STATE_STYLE[QuantumState.State.DEAD])
+	_state_symbol.text = style_data[0]
+	_state_name.text = style_data[1]
+	var color: Color = style_data[2]
+	_state_symbol.add_theme_color_override("font_color", color)
+	_state_panel.add_theme_stylebox_override("panel", _make_panel_style(color, 0.35))
+	var tween := create_tween()
+	_state_panel.scale = Vector2(1.08, 1.08)
+	tween.tween_property(_state_panel, "scale", Vector2.ONE, 0.3) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func update_x_gate_charges(amount: int) -> void:
 	x_gate_label.text = "X Gate: " + str(amount)
 
 func show_game_over() -> void:
 	_game_over_label.visible = true
+
+func update_xp(xp: float, xp_needed: float, level: int) -> void:
+	_xp_bar.value = xp / xp_needed * 100.0
+	_xp_level_label.text = "LV %d" % level
+
+func show_level_up() -> void:
+	_level_up_label.visible = true
+	_level_up_label.modulate.a = 1.0
+	_level_up_label.scale = Vector2(1.6, 1.6)
+	_level_up_burst.restart()
+	var tween := create_tween()
+	tween.tween_property(_level_up_label, "scale", Vector2.ONE, 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(0.9)
+	tween.tween_property(_level_up_label, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(_level_up_label.hide)
+
+func _make_panel_style(color: Color, glow_alpha: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.08, 0.07, 0.92)
+	style.border_color = color
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.shadow_size = 14
+	style.shadow_color = Color(color, glow_alpha)
+	return style
 
 func hide_game_over() -> void:
 	_game_over_label.visible = false
@@ -129,12 +188,18 @@ func show_entanglement_result(message: String) -> void:
 	entanglement_timer.start()
 	
 func update_timer_display(time_left: float) -> void:
-	# If time is up, show 0
-	if time_left <= 0:
-		timer_label.text = "Time: 0.0"
+	var total := ceili(maxf(time_left, 0.0))
+	_timer_value.text = "%d:%02d" % [floori(total / 60.0), total % 60]
+	var urgent := time_left < URGENT_TIME
+	_timer_value.add_theme_color_override(
+		"font_color",
+		Color(1.0, 0.4, 0.4, 1.0) if urgent else Color(0.85, 1.0, 0.9, 1.0)
+	)
+	if urgent:
+		var pulse := 1.0 + 0.05 * (sin(Time.get_ticks_msec() * 0.012) * 0.5 + 0.5)
+		_timer_chip.scale = Vector2.ONE * pulse
 	else:
-		# snapped() removes the super long decimal numbers so it looks clean
-		timer_label.text = "Time: " + str(snapped(time_left, 0.1))
+		_timer_chip.scale = Vector2.ONE
 		
 func show_escape_label() -> void:
 	escape_label.visible = true

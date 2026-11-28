@@ -14,13 +14,13 @@ func before_each() -> void:
 
 
 func test_hud_starts_with_alive_state() -> void:
-	assert_string_contains(_hud.get_node("StateLabel").text, "alive")
+	assert_string_contains(_hud.get_node("StateWidget/StateName").text, "ALIVE")
 
 
 func test_hit_updates_hud() -> void:
 	_player.take_hit()
 
-	assert_string_contains(_hud.get_node("StateLabel").text, "safe")
+	assert_string_contains(_hud.get_node("StateWidget/StateName").text, "SAFE")
 
 
 func test_death_shows_game_over_and_stops_player() -> void:
@@ -28,3 +28,28 @@ func test_death_shows_game_over_and_stops_player() -> void:
 
 	assert_true(_hud.get_node("GameOverLabel").visible)
 	assert_false(_player.is_physics_processing())
+
+
+func test_timer_shows_minutes_and_seconds() -> void:
+	_hud.update_timer_display(125.0)
+
+	assert_eq(_hud.get_node("TimerChip/TimerValue").text, "2:05")
+
+
+func test_timer_turns_urgent_when_low() -> void:
+	_hud.update_timer_display(5.0)
+
+	assert_eq(_hud.get_node("TimerChip/TimerValue").text, "0:05")
+	assert_true(_hud.get_node("TimerChip/TimerValue").has_theme_color_override("font_color"))
+
+
+func test_xp_widgets_exist() -> void:
+	assert_not_null(_hud.get_node("XpBar"))
+	assert_not_null(_hud.get_node("XpLevelChip/XpLevelLabel"))
+
+
+func test_update_xp_fills_bar_and_level_label() -> void:
+	_hud.update_xp(5.0, 25.0, 3)
+
+	assert_almost_eq(_hud.get_node("XpBar").value, 20.0, 0.0001)
+	assert_eq(_hud.get_node("XpLevelChip/XpLevelLabel").text, "LV 3")

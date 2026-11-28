@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/xp_orb.gd" id="1_orb"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_spark"]
+gradient = SubResource("Gradient_glow")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_orb"]
+radius = 16.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparkle"]
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 4.0
+initial_velocity_max = 16.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.1
+scale_max = 0.25
+color = Color(0.55, 0.9, 1, 0.8)
+
+[node name="XpOrb" type="Area2D"]
+script = ExtResource("1_orb")
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.35)
+scale = Vector2(2, 2)
+texture = SubResource("GradientTexture2D_glow")
+
+[node name="Gem" type="Polygon2D" parent="."]
+color = Color(0.35, 0.8, 1, 1)
+polygon = PackedVector2Array(0, -12, 9, 0, 0, 12, -9, 0)
+
+[node name="Core" type="Polygon2D" parent="."]
+color = Color(0.85, 1, 1, 0.9)
+polygon = PackedVector2Array(0, -6, 5, 0, 0, 6, -5, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_orb")
+
+[node name="Sparkle" type="GPUParticles2D" parent="."]
+amount = 8
+lifetime = 1.2
+texture = SubResource("GradientTexture2D_spark")
+process_material = SubResource("ParticleProcessMaterial_sparkle")

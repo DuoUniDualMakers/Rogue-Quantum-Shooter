@@ -1,6 +1,8 @@
 class_name EnemyBasic
 extends CharacterBody2D
 
+const XP_ORB := preload("res://scenes/xp_orb.tscn")
+
 signal hit_player
 signal died
 
@@ -12,6 +14,7 @@ enum State { IDLE, CHASE, ATTACK }
 @export var attack_cooldown: float = 1.5
 @export var luck: float = 0.0
 @export var max_health: float = 100.0
+@export var xp_value: float = 10.0
 
 var _state := State.IDLE
 var _target: Node2D
@@ -47,6 +50,11 @@ func take_damage(amount: float) -> void:
 		var player := get_tree().get_first_node_in_group(&"player")
 		if player != null and player.has_method("on_enemy_killed"):
 			player.on_enemy_killed(global_position)
+		var orb := XP_ORB.instantiate()
+		orb.xp_value = xp_value
+		get_tree().current_scene.add_child(orb)
+		orb.global_position = global_position
+		orb.scatter()
 		queue_free()
 
 

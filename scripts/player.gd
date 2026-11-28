@@ -29,6 +29,15 @@ var fire_timer: float = 0.0
 
 signal quantum_state_changed(state: QuantumState.State)
 signal died
+signal xp_changed(xp: float, xp_needed: float)
+signal levelled_up(level: int)
+
+const XP_BASE := 25.0
+const XP_STEP := 25.0
+
+var xp := 0.0
+var level := 1
+var xp_needed := 25.0
 
 var _rng := RandomNumberGenerator.new()
 var _quantum: QuantumState
@@ -211,6 +220,20 @@ func on_enemy_killed(enemy_position: Vector2) -> void:
 	_time_since_kill = 0.0
 	if hud:
 		hud.update_luck(_luck.angle)
+
+
+func collect_xp(amount: float) -> void:
+	xp += amount
+	while xp >= xp_needed:
+		xp -= xp_needed
+		level += 1
+		xp_needed = XP_BASE + XP_STEP * (level - 1)
+		levelled_up.emit(level)
+		if hud:
+			hud.show_level_up()
+	xp_changed.emit(xp, xp_needed)
+	if hud:
+		hud.update_xp(xp, xp_needed, level)
 
 
 func _on_luck_filled() -> void:

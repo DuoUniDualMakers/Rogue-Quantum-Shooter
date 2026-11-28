@@ -83,17 +83,48 @@ corner_radius_bottom_left = 4
 shadow_size = 10
 shadow_color = Color(0.35, 1, 0.6, 0.55)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xpfill"]
+bg_color = Color(0.35, 0.85, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_size = 10
+shadow_color = Color(0.35, 0.85, 1, 0.55)
+
 [node name="HUD" type="CanvasLayer" unique_id=1129432632]
 script = ExtResource("1_script")
 
-[node name="StateLabel" type="Label" parent="." unique_id=39753859]
+[node name="StateWidget" type="Panel" parent="."]
 offset_left = 16.0
 offset_top = 12.0
-offset_right = 420.0
-offset_bottom = 48.0
+offset_right = 256.0
+offset_bottom = 100.0
+mouse_filter = 2
+
+[node name="StateSymbol" type="Label" parent="StateWidget"]
+offset_left = 18.0
+offset_top = 6.0
+offset_right = 222.0
+offset_bottom = 50.0
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.78, 1, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.1, 0.07, 1)
+theme_override_constants/outline_size = 8
+text = "|1>"
+horizontal_alignment = 1
+
+[node name="StateName" type="Label" parent="StateWidget"]
+offset_left = 18.0
+offset_top = 56.0
+offset_right = 222.0
+offset_bottom = 80.0
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 16
-text = "|1> alive"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
+text = "ALIVE"
+horizontal_alignment = 1
 
 [node name="GameOverLabel" type="Label" parent="." unique_id=1118140299]
 visible = false
@@ -115,13 +146,15 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="XGateLabel" type="Label" parent="." unique_id=715950580]
-offset_left = 27.0
-offset_top = 52.0
-offset_right = 98.0
-offset_bottom = 83.0
-scale = Vector2(0.9, 0.9)
-theme_override_fonts/font = ExtResource("2_font")
+offset_left = 16.0
+offset_top = 108.0
+offset_right = 256.0
+offset_bottom = 132.0
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.88, 0.5, 1)
 text = "X Gate: 5"
+horizontal_alignment = 1
 
 [node name="EntanglementResult" type="Label" parent="." unique_id=878742508]
 visible = false
@@ -136,13 +169,32 @@ text = "ENTANGLEMENT: ENEMY COLLAPSED TO DEA!
 "
 autowrap_mode = 3
 
-[node name="TimerLabel" type="Label" parent="." unique_id=971099169]
-offset_left = 500.0
-offset_top = 9.0
-offset_right = 661.0
-offset_bottom = 65.0
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 18
+[node name="TimerChip" type="Panel" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = -314.0
+offset_right = 110.0
+offset_bottom = -250.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(110, 32)
+mouse_filter = 2
+
+[node name="TimerValue" type="Label" parent="TimerChip"]
+offset_right = 220.0
+offset_bottom = 64.0
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.12, 0.08, 1)
+theme_override_constants/outline_size = 10
+text = "2:00"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="EscapeLabel" type="Label" parent="." unique_id=1039070277]
 visible = false
@@ -248,3 +300,70 @@ amount = 30
 lifetime = 0.9
 texture = SubResource("GradientTexture2D_spark")
 process_material = SubResource("ParticleProcessMaterial_burst")
+
+[node name="LevelUpLabel" type="Label" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -234.0
+offset_right = 220.0
+offset_bottom = -184.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(220, 25)
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.9, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.09, 0, 1)
+theme_override_constants/outline_size = 10
+text = "LEVEL UP!"
+horizontal_alignment = 1
+
+[node name="LevelUpBurst" type="GPUParticles2D" parent="."]
+position = Vector2(576, 115)
+emitting = false
+one_shot = true
+explosiveness = 1.0
+amount = 24
+lifetime = 0.9
+texture = SubResource("GradientTexture2D_spark")
+process_material = SubResource("ParticleProcessMaterial_burst")
+
+[node name="XpLevelChip" type="Panel" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -40.0
+offset_right = 82.0
+offset_bottom = -4.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="XpLevelLabel" type="Label" parent="XpLevelChip"]
+offset_right = 70.0
+offset_bottom = 36.0
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+text = "LV 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="XpBar" type="ProgressBar" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 84.0
+offset_top = -26.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_luckbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_xpfill")
+max_value = 100.0
+value = 0.0
+show_percentage = false
