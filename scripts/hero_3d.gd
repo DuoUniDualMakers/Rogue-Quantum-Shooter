@@ -2,8 +2,9 @@ extends Node3D
 
 const GUN_ORBIT_RADIUS := 1.1
 const GUN_HEIGHT := 0.75
-const GUN_SCALE := 0.07
+const GUN_SCALE := 0.14
 const GUN_YAW := -PI / 2.0
+const MODEL_SCALE := 0.67
 const MODEL_YAW_OFFSET := PI / 2.0
 
 @onready var _gun_pivot: Node3D = $GunPivot
@@ -18,6 +19,7 @@ func set_skin(model_path: String) -> void:
 		_model.queue_free()
 	_model = load(model_path).instantiate()
 	add_child(_model)
+	_model.scale = Vector3.ONE * MODEL_SCALE
 	_anim = _model.get_node("AnimationPlayer")
 	_anim.play("Idle")
 
