@@ -53,3 +53,26 @@ func test_update_xp_fills_bar_and_level_label() -> void:
 
 	assert_almost_eq(_hud.get_node("XpBar").value, 20.0, 0.0001)
 	assert_eq(_hud.get_node("XpLevelChip/XpLevelLabel").text, "LV 3")
+
+
+func test_luck_widget_only_visible_in_plus_state() -> void:
+	assert_false(_hud.get_node("LuckWidget").visible)
+
+	_hud.show_state(QuantumState.State.MINUS)
+	assert_false(_hud.get_node("LuckWidget").visible)
+
+	_hud.show_state(QuantumState.State.PLUS)
+	assert_true(_hud.get_node("LuckWidget").visible)
+
+	_hud.show_state(QuantumState.State.ALIVE)
+	assert_false(_hud.get_node("LuckWidget").visible)
+
+
+func test_inventory_slot_counts() -> void:
+	assert_eq(_hud.get_node("InventoryWeapons/WeaponsGrid").get_child_count(), 6)
+	assert_eq(_hud.get_node("InventoryItems/ItemsGrid").get_child_count(), 10)
+
+
+func test_first_weapon_slot_has_pistol() -> void:
+	assert_not_null(_hud.get_node("InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon"))
+	assert_true(_hud.get_node("InventoryWeapons/WeaponsGrid/WeaponSlot2").get_child_count() == 0)

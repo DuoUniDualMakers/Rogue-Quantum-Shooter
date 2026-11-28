@@ -68,6 +68,7 @@ func _ready() -> void:
 	_state_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.45, 1.0, 0.6, 1.0), 0.22))
 	_timer_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 1.0, 0.62, 1.0), 0.22))
 	_xp_level_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 0.85, 1.0, 1.0), 0.22))
+	_luck_widget.visible = false
 
 
 func _process(_delta: float) -> void:
@@ -88,7 +89,7 @@ func update_luck(angle: float) -> void:
 	var pulse := 0.0
 	if ratio > 0.7:
 		pulse = (sin(Time.get_ticks_msec() * 0.012) * 0.5 + 0.5) * ((ratio - 0.7) / 0.3)
-	_luck_widget.scale = Vector2.ONE * (1.0 + 0.07 * pulse)
+		_luck_widget.scale = Vector2.ONE * (1.0 + 0.07 * pulse)
 	_luck_glow.modulate.a = 0.15 + 0.3 * ratio + 0.25 * pulse
 	_luck_particles.modulate.a = 0.3 + 0.6 * ratio
 
@@ -142,6 +143,13 @@ func show_state(state: QuantumState.State) -> void:
 	var color: Color = style_data[2]
 	_state_symbol.add_theme_color_override("font_color", color)
 	_state_panel.add_theme_stylebox_override("panel", _make_panel_style(color, 0.35))
+	var was_visible := _luck_widget.visible
+	_luck_widget.visible = state == QuantumState.State.PLUS
+	if _luck_widget.visible and not was_visible:
+		var luck_tween := create_tween()
+		_luck_widget.scale = Vector2(0.85, 0.85)
+		luck_tween.tween_property(_luck_widget, "scale", Vector2.ONE, 0.25) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var tween := create_tween()
 	_state_panel.scale = Vector2(1.08, 1.08)
 	tween.tween_property(_state_panel, "scale", Vector2.ONE, 0.3) \
