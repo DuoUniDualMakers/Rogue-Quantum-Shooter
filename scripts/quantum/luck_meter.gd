@@ -24,6 +24,12 @@ func ratio() -> float:
 	return angle / MAX_ANGLE
 
 
+func reset() -> void:
+	angle = 0.0
+	_idle_time = 0.0
+	changed.emit(angle)
+
+
 func add(amount: float) -> void:
 	_idle_time = 0.0
 	angle = minf(angle + maxf(amount, 0.0), MAX_ANGLE)

@@ -76,3 +76,12 @@ func test_inventory_slot_counts() -> void:
 func test_first_weapon_slot_has_pistol() -> void:
 	assert_not_null(_hud.get_node("InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon"))
 	assert_true(_hud.get_node("InventoryWeapons/WeaponsGrid/WeaponSlot2").get_child_count() == 0)
+
+
+func test_weapon_pickup_fills_inventory_and_gun_slots() -> void:
+	Weapons.add_weapon(Weapons.SHOTGUN)
+	_player.hud = _hud
+	_player.add_weapon(Weapons.SHOTGUN)
+
+	assert_eq(_hud.get_node("InventoryWeapons/WeaponsGrid/WeaponSlot2").get_child_count(), 1)
+	assert_eq(_player.hero_3d._guns.size(), 2)

@@ -11,6 +11,7 @@ const BULLET_PARTICLE = preload("uid://bcd2khv5ox1be")
 
 const SPEED = 300.0
 const GUN_ORBIT_RADIUS := 42.0
+const GUN_SLOT_ANGLE := 0.0
 const GUN_AIM_SNAP := 8.0
 
 var last_direction: Vector2 = Vector2.DOWN
@@ -47,6 +48,7 @@ var _quantum: QuantumState
 var _luck := LuckMeter.new()
 var _time_since_kill := 0.0
 var _gun_angle := 0.0
+var _last_state: QuantumState.State = QuantumState.State.ALIVE
 
 
 func _ready() -> void:
@@ -55,15 +57,23 @@ func _ready() -> void:
 	_luck.filled.connect(_on_luck_filled)
 	fire_rate = Weapons.equipped.fire_rate
 	hero_3d.set_skin(Settings.hero_model_path())
-	hero_3d.set_gun(Weapons.equipped.mesh)
+	hero_3d.add_gun(
+		Weapons.equipped.mesh, 0,
+		Weapons.equipped.get("yaw", 0.0), Weapons.equipped.get("scale_mult", 1.0))
 
 func _physics_process(delta: float) -> void:
 	
 	fire_timer = maxf(0.0, fire_timer - delta)
 	_time_since_kill += delta
-	_luck.decay(delta)
-	if hud:
-		hud.update_luck(_luck.angle)
+	var current_state := _quantum.state()
+	if current_state != _last_state:
+		if current_state == QuantumState.State.PLUS:
+			_luck.reset()
+		_last_state = current_state
+	if current_state == QuantumState.State.PLUS:
+		_luck.decay(delta)
+		if hud:
+			hud.update_luck(_luck.angle)
 	
 	if (Input.is_action_pressed("shoot") or Settings.auto_fire) and fire_timer <= 0:
 		shoot()
@@ -106,7 +116,7 @@ func process_animation() -> void:
 func process_gun(delta: float) -> void:
 	var mouse := get_global_mouse_position()
 	_gun_angle = lerp_angle(_gun_angle, (mouse - global_position).angle(), minf(GUN_AIM_SNAP * delta, 1.0))
-	gun.position = Vector2.RIGHT.rotated(_gun_angle) * GUN_ORBIT_RADIUS
+	gun.position = Vector2.RIGHT.rotated(GUN_SLOT_ANGLE) * GUN_ORBIT_RADIUS
 	gun.rotation = (mouse - gun.global_position).angle()
 	hero_3d.set_gun_angle(_gun_angle)
 		
@@ -210,10 +220,21 @@ func entangle_collapse_to_alive() -> void:
 
 
 func on_enemy_killed(enemy_position: Vector2) -> void:
-	_luck.add_kill(global_position.distance_to(enemy_position), _time_since_kill)
+	var time_since := _time_since_kill
 	_time_since_kill = 0.0
+	if _quantum.state() != QuantumState.State.PLUS:
+		return
+	_luck.add_kill(global_position.distance_to(enemy_position), time_since)
 	if hud:
 		hud.update_luck(_luck.angle)
+
+
+func add_weapon(weapon: Dictionary) -> void:
+	hero_3d.add_gun(
+		weapon.mesh, Weapons.owned.find(weapon),
+		weapon.get("yaw", 0.0), weapon.get("scale_mult", 1.0))
+	if hud:
+		hud.add_weapon_icon(weapon.texture)
 
 
 func collect_xp(amount: float) -> void:

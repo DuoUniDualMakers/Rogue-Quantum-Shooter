@@ -84,3 +84,11 @@ func test_decay_stops_at_zero() -> void:
 	_meter.decay(10.0)
 
 	assert_almost_eq(_meter.angle, 0.0, MARGIN)
+
+
+func test_reset_clears_angle() -> void:
+	_meter.add(1.5)
+	_meter.reset()
+
+	assert_almost_eq(_meter.angle, 0.0, MARGIN)
+	assert_almost_eq(_meter.ratio(), 0.0, MARGIN)

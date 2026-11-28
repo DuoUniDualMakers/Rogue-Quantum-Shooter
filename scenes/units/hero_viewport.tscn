@@ -9,18 +9,16 @@ ambient_light_energy = 1.0
 
 [node name="HeroViewport" type="SubViewport"]
 transparent_bg = true
-size = Vector2i(128, 128)
+size = Vector2i(256, 256)
 render_target_update_mode = 4
 
 [node name="Hero3D" type="Node3D" parent="."]
 script = ExtResource("1_hero")
 
-[node name="GunPivot" type="Node3D" parent="Hero3D"]
-
 [node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 4.5, 4.2)
+position = Vector3(0, 9, 8.4)
 rotation_degrees = Vector3(-46, 0, 0)
-fov = 40.0
+fov = 50.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -35, 0)

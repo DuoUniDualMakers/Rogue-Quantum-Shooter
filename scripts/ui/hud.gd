@@ -21,6 +21,7 @@ const STATE_STYLE := {
 @onready var _xp_level_chip: Panel = $XpLevelChip
 @onready var _xp_level_label: Label = $XpLevelChip/XpLevelLabel
 @onready var _weapon_icon: TextureRect = $InventoryWeapons/WeaponsGrid/WeaponSlot1/PistolIcon
+@onready var _weapons_grid: GridContainer = $InventoryWeapons/WeaponsGrid
 @onready var _level_up_label: Label = $LevelUpLabel
 @onready var _level_up_burst: GPUParticles2D = $LevelUpBurst
 @onready var escape_label: Label = $EscapeLabel
@@ -166,6 +167,21 @@ func show_game_over() -> void:
 func update_xp(xp: float, xp_needed: float, level: int) -> void:
 	_xp_bar.value = xp / xp_needed * 100.0
 	_xp_level_label.text = "LV %d" % level
+
+func add_weapon_icon(texture: Texture2D) -> void:
+	for slot in _weapons_grid.get_children():
+		if slot.get_child_count() == 0:
+			var icon := TextureRect.new()
+			icon.texture = texture
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon.offset_left = 3.0
+			icon.offset_top = 3.0
+			icon.offset_right = 39.0
+			icon.offset_bottom = 39.0
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			slot.add_child(icon)
+			return
 
 func show_level_up() -> void:
 	_level_up_label.visible = true
