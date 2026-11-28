@@ -3,7 +3,7 @@ extends Node3D
 const GUN_ORBIT_RADIUS := 1.1
 const GUN_HEIGHT := 0.75
 const GUN_SCALE := 0.07
-const GUN_YAW := 0.0
+const GUN_YAW := -PI / 2.0
 const MODEL_YAW_OFFSET := PI / 2.0
 
 @onready var _gun_pivot: Node3D = $GunPivot

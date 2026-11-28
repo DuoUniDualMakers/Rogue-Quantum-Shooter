@@ -20,7 +20,7 @@ script = ExtResource("1_hero")
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 4.5, 4.2)
 rotation_degrees = Vector3(-46, 0, 0)
-fov = 28.0
+fov = 40.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-55, -35, 0)
