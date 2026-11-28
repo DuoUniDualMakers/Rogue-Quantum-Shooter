@@ -1,6 +1,7 @@
 extends GutTest
 
 const MainScene := preload("res://scenes/main.tscn")
+const EnemyScene := preload("res://scenes/enemies/enemy_basic.tscn")
 
 var _main: Node2D
 var _player
@@ -10,7 +11,8 @@ var _enemy
 func before_each() -> void:
 	_main = add_child_autofree(MainScene.instantiate())
 	_player = _main.get_node("Player")
-	_enemy = _main.get_node("Enemy")
+	_enemy = add_child_autofree(EnemyScene.instantiate())
+	_enemy.global_position = _player.global_position + Vector2(300, 0)
 
 
 func test_enemy_node_uses_enemy_script() -> void:

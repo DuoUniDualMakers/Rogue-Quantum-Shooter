@@ -44,6 +44,9 @@ func take_damage(amount: float) -> void:
 	_health -= amount
 	if _health <= 0.0:
 		died.emit()
+		var player := get_tree().get_first_node_in_group(&"player")
+		if player != null and player.has_method("on_enemy_killed"):
+			player.on_enemy_killed(global_position)
 		queue_free()
 
 

@@ -32,15 +32,22 @@ signal died
 
 var _rng := RandomNumberGenerator.new()
 var _quantum: QuantumState
+var _luck := LuckMeter.new()
+var _time_since_kill := 0.0
 
 
 func _ready() -> void:
 	_rng.randomize()
 	_quantum = QuantumState.new(_rng)
+	_luck.filled.connect(_on_luck_filled)
 
 func _physics_process(delta: float) -> void:
 	
 	fire_timer = maxf(0.0, fire_timer - delta)
+	_time_since_kill += delta
+	_luck.decay(delta)
+	if hud:
+		hud.update_luck(_luck.angle)
 	
 	if Input.is_action_pressed("shoot") and fire_timer <= 0:
 		shoot()
@@ -133,7 +140,8 @@ func quantum_state() -> QuantumState.State:
 
 func take_hit(luck: float = 0.0) -> QuantumState.State:
 	var previous := _quantum.state()
-	var state := _quantum.resolve_hit(luck, _rng.randf())
+	var total_luck := clampf(luck + _luck.ratio(), 0.0, 1.0)
+	var state := _quantum.resolve_hit(total_luck, _rng.randf())
 	quantum_state_changed.emit(state)
 	if state == QuantumState.State.DEAD and previous != QuantumState.State.DEAD:
 		died.emit()
@@ -196,6 +204,21 @@ func entangle_collapse_to_alive() -> void:
 
 	var current := _quantum.state()
 	quantum_state_changed.emit(current)
+
+
+func on_enemy_killed(enemy_position: Vector2) -> void:
+	_luck.add_kill(global_position.distance_to(enemy_position), _time_since_kill)
+	_time_since_kill = 0.0
+	if hud:
+		hud.update_luck(_luck.angle)
+
+
+func _on_luck_filled() -> void:
+	if _quantum.state() == QuantumState.State.PLUS:
+		_quantum.apply_gate(QuantumState.Gate.Z)
+		quantum_state_changed.emit(_quantum.state())
+	if hud:
+		hud.show_luck_flip()
 	
 	
 	

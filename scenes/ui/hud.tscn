@@ -3,6 +3,13 @@
 [ext_resource type="Script" uid="uid://ct34puf53kohw" path="res://scripts/ui/hud.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://coxwkri74i4bh" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_luckfill"]
+bg_color = Color(0.25, 0.9, 0.45, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="HUD" type="CanvasLayer" unique_id=1129432632]
 script = ExtResource("1_script")
 
@@ -75,3 +82,32 @@ theme_override_font_sizes/font_size = 36
 text = "ESCAPE TO THE GATE!!!"
 
 [node name="EscapeTimer" type="Timer" parent="." unique_id=499529263]
+
+[node name="LuckLabel" type="Label" parent="."]
+offset_left = 27.0
+offset_top = 95.0
+offset_right = 320.0
+offset_bottom = 116.0
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+text = "LUCK 0.00 / 3.14"
+
+[node name="LuckBar" type="ProgressBar" parent="."]
+offset_left = 27.0
+offset_top = 122.0
+offset_right = 247.0
+offset_bottom = 142.0
+theme_override_styles/fill = SubResource("StyleBoxFlat_luckfill")
+max_value = 100.0
+value = 0.0
+show_percentage = false
+
+[node name="LuckFlipLabel" type="Label" parent="."]
+visible = false
+offset_left = 286.0
+offset_top = 150.0
+offset_right = 938.0
+offset_bottom = 200.0
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "RZ PI: Z FLIP |+> -> |->"

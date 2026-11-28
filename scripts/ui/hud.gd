@@ -15,7 +15,11 @@ const STATE_TEXT := {
 @onready var timer_label: Label = $TimerLabel
 @onready var escape_label: Label = $EscapeLabel
 @onready var glitch_timer: Timer = $EscapeTimer
+@onready var _luck_label: Label = $LuckLabel
+@onready var _luck_bar: ProgressBar = $LuckBar
+@onready var _luck_flip_label: Label = $LuckFlipLabel
 var entanglement_timer: Timer
+var luck_flip_timer: Timer
 
 # Store the original position so the glitch can jump back to it
 var original_label_pos: Vector2
@@ -27,6 +31,11 @@ func _ready() -> void:
 	entanglement_timer.wait_time = 1.5
 	entanglement_timer.timeout.connect(_on_entanglement_timer_timeout)
 	add_child(entanglement_timer)
+	luck_flip_timer = Timer.new()
+	luck_flip_timer.one_shot = true
+	luck_flip_timer.wait_time = 1.5
+	luck_flip_timer.timeout.connect(_on_luck_flip_timer_timeout)
+	add_child(luck_flip_timer)
 	# Save the starting position
 	original_label_pos = escape_label.position
 	# Connect the timer
@@ -34,6 +43,17 @@ func _ready() -> void:
 
 func _on_entanglement_timer_timeout() -> void:
 	entanglement_result_label.visible = false
+
+func update_luck(angle: float) -> void:
+	_luck_bar.value = angle / PI * 100.0
+	_luck_label.text = "LUCK %.2f / %.2f" % [angle, PI]
+
+func show_luck_flip() -> void:
+	_luck_flip_label.visible = true
+	luck_flip_timer.start()
+
+func _on_luck_flip_timer_timeout() -> void:
+	_luck_flip_label.visible = false
 
 func show_state(state: QuantumState.State) -> void:
 	_state_label.text = STATE_TEXT.get(state, "unknown")
