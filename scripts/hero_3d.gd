@@ -1,6 +1,9 @@
 extends Node3D
 
 const GUN_ORBIT_RADIUS := 1.1
+const GUN_HEIGHT := 0.75
+const GUN_SCALE := 0.07
+const GUN_YAW := 0.0
 const MODEL_YAW_OFFSET := PI / 2.0
 
 @onready var _gun_pivot: Node3D = $GunPivot
@@ -24,8 +27,21 @@ func set_gun(gun_path: String) -> void:
 		_gun.queue_free()
 	_gun = load(gun_path).instantiate()
 	_gun_pivot.add_child(_gun)
-	_gun.position = Vector3(0, 0, GUN_ORBIT_RADIUS)
-	_gun.rotation.y = PI
+	_gun.position = Vector3(0, GUN_HEIGHT, GUN_ORBIT_RADIUS)
+	_gun.rotation.y = GUN_YAW
+	_gun.scale = Vector3.ONE * GUN_SCALE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.18, 0.19, 0.22)
+	mat.metallic = 0.7
+	mat.roughness = 0.35
+	_apply_gun_material(_gun, mat)
+
+
+func _apply_gun_material(node: Node, mat: Material) -> void:
+	if node is MeshInstance3D:
+		node.material_override = mat
+	for child in node.get_children():
+		_apply_gun_material(child, mat)
 
 
 func set_moving(is_moving: bool) -> void:
