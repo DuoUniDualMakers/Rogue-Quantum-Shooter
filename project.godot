@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Rogue-Quantum-Shooter"
-run/main_scene="uid://dx66immxf3ayf"
+run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
+Settings="*res://scripts/autoload/settings.gd"
 
 [display]
 

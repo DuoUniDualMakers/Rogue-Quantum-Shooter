@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	if hud:
 		hud.update_luck(_luck.angle)
 	
-	if Input.is_action_pressed("shoot") and fire_timer <= 0:
+	if (Input.is_action_pressed("shoot") or Settings.auto_fire) and fire_timer <= 0:
 		shoot()
 		fire_timer = fire_rate
 	

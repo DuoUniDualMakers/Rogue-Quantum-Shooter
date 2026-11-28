@@ -1,0 +1,424 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-Variable.ttf" id="2_orbitron"]
+[ext_resource type="FontFile" uid="uid://coxwkri74i4bh" path="res://assets/fonts/PressStart2P-Regular.ttf" id="3_p2p"]
+
+[sub_resource type="Gradient" id="Gradient_blob"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.55, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_blob"]
+gradient = SubResource("Gradient_blob")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_spark"]
+gradient = SubResource("Gradient_blob")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+direction = Vector3(0, -1, 0)
+spread = 25.0
+emission_shape = 3
+emission_box_extents = Vector3(620, 340, 1)
+initial_velocity_min = 6.0
+initial_velocity_max = 22.0
+gravity = Vector3(0, -4, 0)
+scale_min = 0.12
+scale_max = 0.35
+color = Color(0.55, 0.95, 0.8, 0.35)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.05, 0.12, 0.1, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 1, 0.62, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_size = 10
+shadow_color = Color(0.25, 1, 0.55, 0.2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.1, 0.24, 0.18, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 1, 0.72, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_size = 18
+shadow_color = Color(0.35, 1, 0.6, 0.45)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+bg_color = Color(0.16, 0.34, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6, 1, 0.78, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_size = 6
+shadow_color = Color(0.3, 1, 0.55, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.08, 0.07, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 1, 0.62, 0.4)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 16
+shadow_color = Color(0.25, 1, 0.55, 0.22)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.075, 1)
+
+[node name="GlowLeft" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.16)
+offset_left = -320.0
+offset_top = -320.0
+offset_right = 480.0
+offset_bottom = 480.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_blob")
+expand_mode = 1
+
+[node name="GlowRight" type="TextureRect" parent="."]
+modulate = Color(0.75, 0.85, 1, 0.13)
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -480.0
+offset_right = 320.0
+offset_bottom = 320.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_blob")
+expand_mode = 1
+
+[node name="Dust" type="GPUParticles2D" parent="."]
+position = Vector2(576, 324)
+amount = 26
+preprocess = 5.0
+lifetime = 7.0
+texture = SubResource("GradientTexture2D_spark")
+process_material = SubResource("ParticleProcessMaterial_dust")
+
+[node name="TitleBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -480.0
+offset_top = -290.0
+offset_right = 480.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="TitleBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.78, 1, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.13, 0.09, 1)
+theme_override_constants/outline_size = 12
+text = "ROGUE QUANTUM SHOOTER"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="TitleBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_p2p")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.88, 0.5, 1)
+text = "ANOMALY BREACH SURVIVAL"
+horizontal_alignment = 1
+
+[node name="MainPanel" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -115.0
+offset_right = 160.0
+offset_bottom = 187.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="PlayButton" type="Button" parent="MainPanel"]
+custom_minimum_size = Vector2(320, 62)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "PLAY"
+
+[node name="TutorialButton" type="Button" parent="MainPanel"]
+custom_minimum_size = Vector2(320, 62)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "TUTORIAL"
+
+[node name="SettingsButton" type="Button" parent="MainPanel"]
+custom_minimum_size = Vector2(320, 62)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "SETTINGS"
+
+[node name="ExitButton" type="Button" parent="MainPanel"]
+custom_minimum_size = Vector2(320, 62)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "EXIT"
+
+[node name="TutorialPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -370.0
+offset_top = -215.0
+offset_right = 370.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Content" type="VBoxContainer" parent="TutorialPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 28.0
+offset_right = -32.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="TutorialTitle" type="Label" parent="TutorialPanel/Content"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.78, 1, 0.88, 1)
+text = "TUTORIAL"
+horizontal_alignment = 1
+
+[node name="TutorialText" type="Label" parent="TutorialPanel/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("3_p2p")
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.82, 0.95, 0.88, 1)
+text = "MOVE ............ WASD / ARROWS
+SHOOT ........... MOUSE / SPACE
+X GATE .......... X
+ENTANGLE BULLET . E
+
+QUANTUM STATES
+|1>  ALIVE    - stable
+|->  SAFE     - superposition, better odds
+|+>  DOOMED   - superposition, worse odds
+|0>  DEAD     - the run ends
+
+SURVIVE THE TIMER, THEN ESCAPE THROUGH THE GATE.
+KILL ENEMIES TO FILL LUCK - AT PI IT FLIPS |+> BACK TO |->."
+autowrap_mode = 3
+
+[node name="TutorialBack" type="Button" parent="TutorialPanel/Content"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "BACK"
+
+[node name="SettingsPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -330.0
+offset_top = -215.0
+offset_right = 330.0
+offset_bottom = 215.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Content" type="VBoxContainer" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 26.0
+offset_right = -32.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="SettingsTitle" type="Label" parent="SettingsPanel/Content"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.78, 1, 0.88, 1)
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="SettingsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VolumeLabel" type="Label" parent="SettingsPanel/Content/VolumeRow"]
+custom_minimum_size = Vector2(190, 32)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
+text = "VOLUME"
+
+[node name="VolumeSlider" type="HSlider" parent="SettingsPanel/Content/VolumeRow"]
+custom_minimum_size = Vector2(360, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step_value = 0.05
+value = 1.0
+
+[node name="ResolutionRow" type="HBoxContainer" parent="SettingsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ResolutionLabel" type="Label" parent="SettingsPanel/Content/ResolutionRow"]
+custom_minimum_size = Vector2(190, 32)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
+text = "RESOLUTION"
+
+[node name="ResolutionOption" type="OptionButton" parent="SettingsPanel/Content/ResolutionRow"]
+custom_minimum_size = Vector2(360, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 18
+
+[node name="FullscreenCheck" type="CheckBox" parent="SettingsPanel/Content"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
+text = "FULLSCREEN"
+
+[node name="AutoFireCheck" type="CheckBox" parent="SettingsPanel/Content"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.75, 0.95, 0.85, 1)
+text = "AUTO-FIRE"
+
+[node name="SettingsBack" type="Button" parent="SettingsPanel/Content"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("2_orbitron")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "BACK"
