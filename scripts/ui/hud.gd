@@ -15,9 +15,23 @@ const STATE_TEXT := {
 @onready var timer_label: Label = $TimerLabel
 @onready var escape_label: Label = $EscapeLabel
 @onready var glitch_timer: Timer = $EscapeTimer
-@onready var _luck_label: Label = $LuckLabel
-@onready var _luck_bar: ProgressBar = $LuckBar
-@onready var _luck_flip_label: Label = $LuckFlipLabel
+@onready var _luck_label: Label = $LuckWidget/LuckLabel
+@onready var _luck_bar: ProgressBar = $LuckWidget/LuckBar
+@onready var _luck_widget: Control = $LuckWidget
+@onready var _luck_glow: TextureRect = $LuckWidget/LuckGlow
+@onready var _luck_particles: GPUParticles2D = $LuckWidget/LuckParticles
+@onready var _flip_panel: Panel = $LuckFlipPanel
+@onready var _flip_symbols: Control = $LuckFlipPanel/FlipSymbols
+@onready var _flip_burst: GPUParticles2D = $LuckFlipPanel/FlipBurst
+
+const FLIP_FONT := preload("res://assets/fonts/PressStart2P-Regular.ttf")
+const FLIP_TOKENS := [
+	["|+>", Color(1.0, 0.45, 0.4, 1.0), 110.0],
+	["Z", Color(1.0, 0.9, 0.4, 1.0), 60.0],
+	["->", Color(0.9, 0.9, 0.9, 1.0), 90.0],
+	["|->", Color(0.45, 1.0, 0.6, 1.0), 110.0],
+]
+const FLIP_GAP := 24.0
 var entanglement_timer: Timer
 var luck_flip_timer: Timer
 
@@ -45,15 +59,57 @@ func _on_entanglement_timer_timeout() -> void:
 	entanglement_result_label.visible = false
 
 func update_luck(angle: float) -> void:
-	_luck_bar.value = angle / PI * 100.0
+	var ratio := angle / PI
+	_luck_bar.value = ratio * 100.0
 	_luck_label.text = "LUCK %.2f / %.2f" % [angle, PI]
+	var pulse := 0.0
+	if ratio > 0.7:
+		pulse = (sin(Time.get_ticks_msec() * 0.012) * 0.5 + 0.5) * ((ratio - 0.7) / 0.3)
+	_luck_widget.scale = Vector2.ONE * (1.0 + 0.07 * pulse)
+	_luck_glow.modulate.a = 0.15 + 0.3 * ratio + 0.25 * pulse
+	_luck_particles.modulate.a = 0.3 + 0.6 * ratio
 
 func show_luck_flip() -> void:
-	_luck_flip_label.visible = true
+	for child in _flip_symbols.get_children():
+		child.queue_free()
+	_flip_panel.visible = true
+	_flip_panel.modulate.a = 1.0
+	_flip_burst.restart()
+	var slot_x := 0.0
+	for i in FLIP_TOKENS.size():
+		var token: String = FLIP_TOKENS[i][0]
+		var color: Color = FLIP_TOKENS[i][1]
+		var slot_w: float = FLIP_TOKENS[i][2]
+		var target := Vector2(slot_x, 0.0)
+		var label := Label.new()
+		label.text = token
+		label.size = Vector2(slot_w, 52.0)
+		label.pivot_offset = Vector2(slot_w / 2.0, 26.0)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_override("font", FLIP_FONT)
+		label.add_theme_font_size_override("font_size", 30)
+		label.add_theme_color_override("font_color", color)
+		label.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.0, 1.0))
+		label.add_theme_constant_override("outline_size", 8)
+		_flip_symbols.add_child(label)
+		label.position = target + Vector2(randf_range(-30.0, 30.0), 120.0)
+		label.rotation = randf_range(-0.5, 0.5)
+		label.scale = Vector2.ZERO
+		var tween := create_tween()
+		tween.tween_interval(i * 0.07)
+		tween.tween_property(label, "position", target, 0.3) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(label, "scale", Vector2.ONE, 0.3) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(label, "rotation", 0.0, 0.3)
+		slot_x += slot_w + FLIP_GAP
 	luck_flip_timer.start()
 
 func _on_luck_flip_timer_timeout() -> void:
-	_luck_flip_label.visible = false
+	var tween := create_tween()
+	tween.tween_property(_flip_panel, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(_flip_panel.hide)
 
 func show_state(state: QuantumState.State) -> void:
 	_state_label.text = STATE_TEXT.get(state, "unknown")

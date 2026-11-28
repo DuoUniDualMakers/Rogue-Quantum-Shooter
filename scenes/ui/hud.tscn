@@ -2,13 +2,86 @@
 
 [ext_resource type="Script" uid="uid://ct34puf53kohw" path="res://scripts/ui/hud.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://coxwkri74i4bh" path="res://assets/fonts/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-Variable.ttf" id="3_orbitron"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0.25, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_spark"]
+gradient = SubResource("Gradient_glow")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_luck"]
+direction = Vector3(0, -1, 0)
+spread = 35.0
+emission_shape = 3
+emission_box_extents = Vector3(138, 3, 1)
+initial_velocity_min = 18.0
+initial_velocity_max = 45.0
+gravity = Vector3(0, -8, 0)
+scale_min = 0.2
+scale_max = 0.5
+color = Color(0.55, 1, 0.72, 0.75)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_burst"]
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 150.0
+initial_velocity_max = 320.0
+gravity = Vector3(0, 20, 0)
+scale_min = 0.25
+scale_max = 0.7
+color = Color(1, 0.88, 0.5, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flip"]
+bg_color = Color(0.06, 0.05, 0.01, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.9, 0.4, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 18
+shadow_color = Color(1, 0.85, 0.3, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_luckbg"]
+bg_color = Color(0.02, 0.07, 0.05, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 1, 0.62, 0.45)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_size = 8
+shadow_color = Color(0.25, 1, 0.55, 0.18)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_luckfill"]
-bg_color = Color(0.25, 0.9, 0.45, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+bg_color = Color(0.32, 1, 0.58, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_size = 10
+shadow_color = Color(0.35, 1, 0.6, 0.55)
 
 [node name="HUD" type="CanvasLayer" unique_id=1129432632]
 script = ExtResource("1_script")
@@ -83,31 +156,95 @@ text = "ESCAPE TO THE GATE!!!"
 
 [node name="EscapeTimer" type="Timer" parent="." unique_id=499529263]
 
-[node name="LuckLabel" type="Label" parent="."]
-offset_left = 27.0
-offset_top = 95.0
-offset_right = 320.0
+[node name="LuckWidget" type="Control" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 14.0
+offset_right = -24.0
 offset_bottom = 116.0
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 12
-text = "LUCK 0.00 / 3.14"
+grow_horizontal = 0
+pivot_offset = Vector2(138, 51)
 
-[node name="LuckBar" type="ProgressBar" parent="."]
-offset_left = 27.0
-offset_top = 122.0
-offset_right = 247.0
-offset_bottom = 142.0
+[node name="LuckGlow" type="TextureRect" parent="LuckWidget"]
+modulate = Color(1, 1, 1, 0.2)
+offset_left = -24.0
+offset_top = 18.0
+offset_right = 300.0
+offset_bottom = 112.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_glow")
+expand_mode = 1
+
+[node name="LuckLabel" type="Label" parent="LuckWidget"]
+offset_right = 276.0
+offset_bottom = 36.0
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.62, 1, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.12, 0.08, 1)
+theme_override_constants/outline_size = 6
+text = "LUCK 0.00 / 3.14"
+horizontal_alignment = 2
+
+[node name="LuckBar" type="ProgressBar" parent="LuckWidget"]
+offset_top = 42.0
+offset_right = 276.0
+offset_bottom = 66.0
+theme_override_styles/background = SubResource("StyleBoxFlat_luckbg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_luckfill")
 max_value = 100.0
 value = 0.0
 show_percentage = false
 
-[node name="LuckFlipLabel" type="Label" parent="."]
+[node name="LuckParticles" type="GPUParticles2D" parent="LuckWidget"]
+position = Vector2(138, 54)
+preprocess = 3.0
+amount = 14
+lifetime = 1.6
+texture = SubResource("GradientTexture2D_spark")
+process_material = SubResource("ParticleProcessMaterial_luck")
+
+[node name="LuckFlipPanel" type="Panel" parent="."]
 visible = false
-offset_left = 286.0
-offset_top = 150.0
-offset_right = 938.0
-offset_bottom = 200.0
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 16
-text = "RZ PI: Z FLIP |+> -> |->"
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -230.0
+offset_right = 250.0
+offset_bottom = -152.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(250, 39)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_flip")
+
+[node name="FlipGlow" type="TextureRect" parent="LuckFlipPanel"]
+modulate = Color(1, 0.92, 0.55, 0.4)
+offset_left = -120.0
+offset_top = -70.0
+offset_right = 620.0
+offset_bottom = 148.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_glow")
+expand_mode = 1
+
+[node name="FlipSymbols" type="Control" parent="LuckFlipPanel"]
+offset_left = 29.0
+offset_top = 13.0
+offset_right = 471.0
+offset_bottom = 65.0
+mouse_filter = 2
+
+[node name="FlipBurst" type="GPUParticles2D" parent="LuckFlipPanel"]
+position = Vector2(250, 39)
+emitting = false
+one_shot = true
+explosiveness = 1.0
+amount = 30
+lifetime = 0.9
+texture = SubResource("GradientTexture2D_spark")
+process_material = SubResource("ParticleProcessMaterial_burst")
