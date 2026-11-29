@@ -1,0 +1,174 @@
+[gd_scene format=3 uid="uid://bgwkpkae66dyf"]
+
+[ext_resource type="Script" uid="uid://svp76rbayg8r" path="res://scripts/tutorial.gd" id="1_tut"]
+[ext_resource type="PackedScene" uid="uid://dhfnst0dnmq5f" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://b3meyv46yf8vy" path="res://scenes/ui/hud.tscn" id="4_hud"]
+
+[sub_resource type="RectangleShape2D" id="Shape_h_main"]
+size = Vector2(1080, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_v_left"]
+size = Vector2(40, 640)
+
+[sub_resource type="RectangleShape2D" id="Shape_v_seg"]
+size = Vector2(40, 140)
+
+[sub_resource type="RectangleShape2D" id="Shape_door"]
+size = Vector2(40, 280)
+
+[sub_resource type="RectangleShape2D" id="Shape_h_gate"]
+size = Vector2(380, 40)
+
+[sub_resource type="RectangleShape2D" id="Shape_v_gate_right"]
+size = Vector2(40, 360)
+
+[node name="TutorialLevel" type="Node2D" unique_id=355608002]
+script = ExtResource("1_tut")
+
+[node name="Lab" type="Node2D" parent="." unique_id=184335977]
+
+[node name="Floor" type="ColorRect" parent="Lab" unique_id=41666440]
+offset_left = -540.0
+offset_top = -320.0
+offset_right = 900.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.075, 0.1, 0.13, 1)
+
+[node name="GateFloor" type="ColorRect" parent="Lab" unique_id=1675032232]
+offset_left = 540.0
+offset_top = -140.0
+offset_right = 860.0
+offset_bottom = 140.0
+mouse_filter = 2
+color = Color(0.1, 0.16, 0.15, 1)
+
+[node name="WallTop" type="StaticBody2D" parent="Lab" unique_id=658830792]
+position = Vector2(0, -300)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/WallTop" unique_id=1420931296]
+shape = SubResource("Shape_h_main")
+
+[node name="Visual" type="ColorRect" parent="Lab/WallTop" unique_id=1697530151]
+offset_left = -540.0
+offset_top = -20.0
+offset_right = 540.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="WallBottom" type="StaticBody2D" parent="Lab" unique_id=1965355236]
+position = Vector2(0, 300)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/WallBottom" unique_id=699931007]
+shape = SubResource("Shape_h_main")
+
+[node name="Visual" type="ColorRect" parent="Lab/WallBottom" unique_id=291083091]
+offset_left = -540.0
+offset_top = -20.0
+offset_right = 540.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="WallLeft" type="StaticBody2D" parent="Lab" unique_id=322334576]
+position = Vector2(-520, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/WallLeft" unique_id=1829044879]
+shape = SubResource("Shape_v_left")
+
+[node name="Visual" type="ColorRect" parent="Lab/WallLeft" unique_id=408099896]
+offset_left = -20.0
+offset_top = -320.0
+offset_right = 20.0
+offset_bottom = 320.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="WallRightTop" type="StaticBody2D" parent="Lab" unique_id=232942155]
+position = Vector2(520, -210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/WallRightTop" unique_id=1854204681]
+shape = SubResource("Shape_v_seg")
+
+[node name="Visual" type="ColorRect" parent="Lab/WallRightTop" unique_id=554869709]
+offset_left = -20.0
+offset_top = -70.0
+offset_right = 20.0
+offset_bottom = 70.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="WallRightBottom" type="StaticBody2D" parent="Lab" unique_id=664199521]
+position = Vector2(520, 210)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/WallRightBottom" unique_id=1238292494]
+shape = SubResource("Shape_v_seg")
+
+[node name="Visual" type="ColorRect" parent="Lab/WallRightBottom" unique_id=1244248463]
+offset_left = -20.0
+offset_top = -70.0
+offset_right = 20.0
+offset_bottom = 70.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="Door" type="StaticBody2D" parent="Lab" unique_id=1449490127]
+position = Vector2(520, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/Door" unique_id=1232759611]
+shape = SubResource("Shape_door")
+
+[node name="Visual" type="ColorRect" parent="Lab/Door" unique_id=1192493439]
+offset_left = -20.0
+offset_top = -140.0
+offset_right = 20.0
+offset_bottom = 140.0
+mouse_filter = 2
+color = Color(0.45, 0.15, 0.15, 1)
+
+[node name="GateWallTop" type="StaticBody2D" parent="Lab" unique_id=564701751]
+position = Vector2(710, -160)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/GateWallTop" unique_id=1440967314]
+shape = SubResource("Shape_h_gate")
+
+[node name="Visual" type="ColorRect" parent="Lab/GateWallTop" unique_id=975291462]
+offset_left = -190.0
+offset_top = -20.0
+offset_right = 190.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="GateWallBottom" type="StaticBody2D" parent="Lab" unique_id=15835589]
+position = Vector2(710, 160)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/GateWallBottom" unique_id=512726003]
+shape = SubResource("Shape_h_gate")
+
+[node name="Visual" type="ColorRect" parent="Lab/GateWallBottom" unique_id=349641418]
+offset_left = -190.0
+offset_top = -20.0
+offset_right = 190.0
+offset_bottom = 20.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="GateWallRight" type="StaticBody2D" parent="Lab" unique_id=1720793505]
+position = Vector2(880, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lab/GateWallRight" unique_id=1125827784]
+shape = SubResource("Shape_v_gate_right")
+
+[node name="Visual" type="ColorRect" parent="Lab/GateWallRight" unique_id=1882518650]
+offset_left = -20.0
+offset_top = -180.0
+offset_right = 20.0
+offset_bottom = 180.0
+mouse_filter = 2
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="Player" parent="." unique_id=931230231 instance=ExtResource("3_player")]
+
+[node name="HUD" parent="." unique_id=801488805 instance=ExtResource("4_hud")]

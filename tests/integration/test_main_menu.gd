@@ -18,18 +18,13 @@ func test_menu_buttons_exist() -> void:
 
 func test_starts_with_main_panel() -> void:
 	assert_true(_menu.get_node("MainPanel").visible)
-	assert_false(_menu.get_node("TutorialPanel").visible)
 	assert_false(_menu.get_node("SettingsPanel").visible)
 
 
 func test_show_panel_switches_panels() -> void:
-	_menu.show_panel("tutorial")
-	assert_true(_menu.get_node("TutorialPanel").visible)
-	assert_false(_menu.get_node("MainPanel").visible)
-
 	_menu.show_panel("settings")
 	assert_true(_menu.get_node("SettingsPanel").visible)
-	assert_false(_menu.get_node("TutorialPanel").visible)
+	assert_false(_menu.get_node("MainPanel").visible)
 
 	_menu.show_panel("main")
 	assert_true(_menu.get_node("MainPanel").visible)

@@ -58,6 +58,10 @@ func spawn_enemy() -> void:
 
 	enemy.global_position = spawn_position
 
+	if spawn_position.distance_to(player.global_position) < 300.0:
+		enemy.queue_free()
+		return
+
 	# Tell enemy who to chase
 	enemy.set_target(player)
 

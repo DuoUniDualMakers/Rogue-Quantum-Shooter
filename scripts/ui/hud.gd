@@ -24,6 +24,8 @@ const STATE_STYLE := {
 @onready var _weapons_grid: GridContainer = $InventoryWeapons/WeaponsGrid
 @onready var _level_up_label: Label = $LevelUpLabel
 @onready var _level_up_burst: GPUParticles2D = $LevelUpBurst
+@onready var _tutorial_prompt: Label = $TutorialPanel/TutorialPrompt
+@onready var _tutorial_panel: Panel = $TutorialPanel
 @onready var escape_label: Label = $EscapeLabel
 @onready var glitch_timer: Timer = $EscapeTimer
 @onready var _luck_label: Label = $LuckWidget/LuckLabel
@@ -72,6 +74,7 @@ func _ready() -> void:
 	_xp_level_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 0.85, 1.0, 1.0), 0.22))
 	_luck_widget.visible = false
 	_weapon_icon.texture = Weapons.equipped.texture
+	_tutorial_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 1.0, 0.62, 1.0), 0.22))
 
 
 func _process(_delta: float) -> void:
@@ -184,6 +187,29 @@ func add_weapon_icon(texture: Texture2D) -> void:
 			return
 
 func show_level_up() -> void:
+	_flash_center_label("LEVEL UP!")
+
+func show_tutorial_complete() -> void:
+	_flash_center_label("TUTORIAL COMPLETE!")
+
+func show_level_complete() -> void:
+	_flash_center_label("LEVEL COMPLETE!")
+
+func set_tutorial_prompt(text: String) -> void:
+	_tutorial_prompt.text = text
+	_tutorial_panel.visible = text != ""
+
+func hide_timer() -> void:
+	_timer_chip.visible = false
+
+func hide_inventory() -> void:
+	_weapons_grid.get_parent().visible = false
+	var items_grid := get_node("InventoryItems") as Control
+	if items_grid:
+		items_grid.visible = false
+
+func _flash_center_label(text: String) -> void:
+	_level_up_label.text = text
 	_level_up_label.visible = true
 	_level_up_label.modulate.a = 1.0
 	_level_up_label.scale = Vector2(1.6, 1.6)

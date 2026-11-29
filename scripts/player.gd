@@ -35,6 +35,7 @@ signal quantum_state_changed(state: QuantumState.State)
 signal died
 signal xp_changed(xp: float, xp_needed: float)
 signal levelled_up(level: int)
+signal luck_filled
 
 const XP_BASE := 25.0
 const XP_STEP := 25.0
@@ -144,11 +145,16 @@ func shoot() -> void:
 
 	bullet.setup(muzzle.global_position, direction)
 
-	gun_sound.play()
+	gun_sound.play_shot()
 
 
 func quantum_state() -> QuantumState.State:
 	return _quantum.state()
+
+
+func apply_gate(gate: QuantumState.Gate) -> void:
+	_quantum.apply_gate(gate)
+	quantum_state_changed.emit(_quantum.state())
 
 
 func take_hit(luck: float = 0.0) -> QuantumState.State:
@@ -198,7 +204,7 @@ func shoot_entangle() -> void:
 
 	bullet.setup(muzzle.global_position, direction)
 
-	gun_sound.play()
+	gun_sound.play_shot()
 	
 func entangle_collapse_to_dead() -> void:
 	var previous := _quantum.state()
@@ -252,6 +258,7 @@ func collect_xp(amount: float) -> void:
 
 
 func _on_luck_filled() -> void:
+	luck_filled.emit()
 	if _quantum.state() == QuantumState.State.PLUS:
 		_quantum.apply_gate(QuantumState.Gate.Z)
 		quantum_state_changed.emit(_quantum.state())

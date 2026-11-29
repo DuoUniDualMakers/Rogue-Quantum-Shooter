@@ -1,5 +1,7 @@
 extends Node2D
 
+const GATE_SCENE := preload("res://scenes/gate.tscn")
+
 @onready var _player = $Player
 @onready var _hud: Hud = $HUD
 
@@ -30,10 +32,19 @@ func _on_timer_timeout() -> void:
 	# Find player's grid cell
 	var player_cell = _tilemap.local_to_map(_player.global_position)
 	var spawn_cell = player_cell + _player.facing_direction
-	
-	_tilemap.set_cell(spawn_cell, 0, Vector2i(16,13))
-	
+
+	var gate: ExitGate = GATE_SCENE.instantiate()
+	add_child(gate)
+	gate.global_position = _tilemap.to_global(_tilemap.map_to_local(spawn_cell))
+	gate.player_entered.connect(_on_gate_entered)
+
 	_hud.show_escape_label()
+
+
+func _on_gate_entered() -> void:
+	_hud.show_level_complete()
+	await get_tree().create_timer(2.0).timeout
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 	
 func _process(_delta: float) -> void:
 	# Only update the HUD if the timer is actually running

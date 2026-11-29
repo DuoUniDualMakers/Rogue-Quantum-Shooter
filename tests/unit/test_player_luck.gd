@@ -40,3 +40,20 @@ func test_luck_resets_when_entering_plus() -> void:
 	await wait_physics_frames(2)
 
 	assert_almost_eq(_player._luck.angle, 0.0, 0.0001)
+
+
+func test_apply_gate_emits_state_change() -> void:
+	watch_signals(_player)
+
+	_player.apply_gate(QuantumState.Gate.H)
+
+	assert_eq(_player.quantum_state(), QuantumState.State.MINUS)
+	assert_signal_emitted(_player, "quantum_state_changed")
+
+
+func test_luck_filled_emits_signal() -> void:
+	watch_signals(_player)
+
+	_player._luck.add(LuckMeter.MAX_ANGLE)
+
+	assert_signal_emitted(_player, "luck_filled")
