@@ -1,6 +1,7 @@
 extends Node2D
 
-@export var enemy_scene: PackedScene
+@export var enemy_scenes: Array = []
+@export var spawn_weights: Array[float] = []
 
 
 @export var spawn_interval: float = 2.5
@@ -30,7 +31,8 @@ func spawn_enemy() -> void:
 	if player == null:
 		return
 
-	if enemy_scene == null:
+	var scene := _pick_scene()
+	if scene == null:
 		return
 
 	# Check enemy limit
@@ -50,7 +52,7 @@ func spawn_enemy() -> void:
 	var spawn_position = player.global_position + Vector2.RIGHT.rotated(angle) * distance
 
 	# Create enemy instance
-	var enemy = enemy_scene.instantiate()
+	var enemy = scene.instantiate()
 
 	get_tree().current_scene.add_child(enemy)
 
@@ -58,3 +60,19 @@ func spawn_enemy() -> void:
 
 	# Tell enemy who to chase
 	enemy.set_target(player)
+
+
+func _pick_scene() -> PackedScene:
+	if enemy_scenes.is_empty():
+		return null
+	if spawn_weights.size() != enemy_scenes.size():
+		return enemy_scenes[rng.randi_range(0, enemy_scenes.size() - 1)]
+	var total := 0.0
+	for weight in spawn_weights:
+		total += weight
+	var roll := rng.randf() * total
+	for i in enemy_scenes.size():
+		roll -= spawn_weights[i]
+		if roll <= 0.0:
+			return enemy_scenes[i]
+	return enemy_scenes[enemy_scenes.size() - 1]

@@ -15,6 +15,8 @@ enum State { IDLE, CHASE, ATTACK }
 @export var luck: float = 0.0
 @export var max_health: float = 100.0
 @export var xp_value: float = 10.0
+@export var model_path := "res://assets/3d/quaternius/characters/Zombie_Male.gltf"
+@export var model_scale := 0.67
 
 var _state := State.IDLE
 var _target: Node2D
@@ -26,6 +28,7 @@ func _ready() -> void:
 	_health = max_health
 	_target = get_tree().get_first_node_in_group(&"player")
 	add_to_group("enemies")
+	$EnemyViewport/Enemy3D.set_model(model_path, model_scale)
 
 
 func _physics_process(delta: float) -> void:
@@ -33,6 +36,14 @@ func _physics_process(delta: float) -> void:
 	_update_state()
 	_act()
 	move_and_slide()
+	_update_visual()
+
+
+func _update_visual() -> void:
+	var visual = $EnemyViewport/Enemy3D
+	visual.set_moving(velocity != Vector2.ZERO)
+	if velocity != Vector2.ZERO:
+		visual.set_facing(velocity.angle())
 
 
 func state() -> State:

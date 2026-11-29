@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_3d.gd" id="1_e3d"]
+
+[sub_resource type="Environment" id="Environment_enemy"]
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.78, 0.88, 1)
+ambient_light_energy = 1.0
+
+[node name="EnemyViewport" type="SubViewport"]
+transparent_bg = true
+own_world_3d = true
+msaa_3d = 2
+size = Vector2i(256, 256)
+render_target_update_mode = 4
+
+[node name="Enemy3D" type="Node3D" parent="."]
+script = ExtResource("1_e3d")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 4.5, 4.2)
+rotation_degrees = Vector3(-46, 0, 0)
+fov = 50.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_enemy")

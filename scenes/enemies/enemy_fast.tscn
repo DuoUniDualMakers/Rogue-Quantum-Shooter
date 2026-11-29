@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://bist7wqnviosi" path="res://scripts/enemy_basic.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemy_viewport.tscn" id="2_viewport"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fast"]
+size = Vector2(14, 14)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_enemy"]
+viewport_path = NodePath("EnemyViewport")
+local_to_scene = true
+
+[node name="EnemyFast" type="CharacterBody2D"]
+script = ExtResource("1_script")
+speed = 220.0
+detection_range = 700.0
+attack_cooldown = 1.0
+max_health = 50.0
+xp_value = 15.0
+model_path = "res://assets/3d/quaternius/characters/Goblin_Male.gltf"
+model_scale = 0.5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_fast")
+
+[node name="EnemyViewport" parent="." instance=ExtResource("2_viewport")]
+
+[node name="EnemySprite" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = SubResource("ViewportTexture_enemy")

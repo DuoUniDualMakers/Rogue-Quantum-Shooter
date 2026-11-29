@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_shooter.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/units/enemy_viewport.tscn" id="2_viewport"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shooter"]
+size = Vector2(14, 14)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_enemy"]
+viewport_path = NodePath("EnemyViewport")
+local_to_scene = true
+
+[node name="EnemyShooter" type="CharacterBody2D"]
+script = ExtResource("1_script")
+speed = 90.0
+detection_range = 800.0
+attack_range = 550.0
+attack_cooldown = 2.0
+max_health = 70.0
+xp_value = 20.0
+model_path = "res://assets/3d/quaternius/characters/Wizard.gltf"
+model_scale = 0.67
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_shooter")
+
+[node name="EnemyViewport" parent="." instance=ExtResource("2_viewport")]
+
+[node name="EnemySprite" type="Sprite2D" parent="."]
+scale = Vector2(0.5, 0.5)
+texture = SubResource("ViewportTexture_enemy")

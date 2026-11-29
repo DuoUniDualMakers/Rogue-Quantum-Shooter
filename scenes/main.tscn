@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://b3meyv46yf8vy" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" uid="uid://d0haaogq0oolu" path="res://scenes/EntangleBullet.tscn" id="4_o6xl0"]
 [ext_resource type="Script" uid="uid://cyver3v1311m2" path="res://scripts/enemy_spawner.gd" id="6_tefeu"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_fast.tscn" id="7_fast"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="8_shooter"]
 
 [node name="Main" type="Node2D" unique_id=152224057]
 script = ExtResource("3_main")
@@ -21,7 +23,8 @@ entangle_bullet_scene = ExtResource("4_o6xl0")
 
 [node name="EnemySpawner" type="Node2D" parent="." unique_id=1891420079]
 script = ExtResource("6_tefeu")
-enemy_scene = ExtResource("2_enemy")
+enemy_scenes = [ExtResource("2_enemy"), ExtResource("7_fast"), ExtResource("8_shooter")]
+spawn_weights = Array[float]([5.0, 3.0, 2.0])
 
 [node name="EndOfLevelTimer" type="Timer" parent="." unique_id=1117740178]
 wait_time = 120.0
