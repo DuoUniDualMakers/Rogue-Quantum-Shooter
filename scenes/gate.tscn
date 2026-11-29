@@ -1,0 +1,83 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/gate.gd" id="1_gate"]
+
+[sub_resource type="Gradient" id="Gradient_ring"]
+offsets = PackedFloat32Array(0, 0.45, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.6, 1, 0.85, 0.15, 0.55, 0.95, 1, 0.55, 0.4, 0.8, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ring"]
+gradient = SubResource("Gradient_ring")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_spark"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_spark"]
+gradient = SubResource("Gradient_spark")
+width = 24
+height = 24
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spark"]
+direction = Vector3(0, -1, 0)
+spread = 30.0
+emission_shape = 1
+emission_sphere_radius = 55.0
+initial_velocity_min = 10.0
+initial_velocity_max = 35.0
+gravity = Vector3(0, -14, 0)
+scale_min = 0.2
+scale_max = 0.5
+color = Color(0.55, 0.95, 1, 0.8)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_gate"]
+radius = 55.0
+
+[node name="Gate" type="Node2D"]
+script = ExtResource("1_gate")
+
+[node name="Glow" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.35)
+offset_left = -140.0
+offset_top = -140.0
+offset_right = 140.0
+offset_bottom = 140.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_ring")
+expand_mode = 1
+
+[node name="Hole" type="Polygon2D" parent="."]
+color = Color(0.01, 0.01, 0.04, 1)
+polygon = PackedVector2Array(0, -42, 16, -38, 30, -28, 38, -16, 42, 0, 38, 16, 30, 28, 16, 38, 0, 42, -16, 38, -30, 28, -38, 16, -42, 0, -38, -16, -30, -28, -16, -38)
+
+[node name="Sparks" type="GPUParticles2D" parent="."]
+amount = 20
+preprocess = 3.0
+lifetime = 2.0
+texture = SubResource("GradientTexture2D_spark")
+process_material = SubResource("ParticleProcessMaterial_spark")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_gate")
+
+[node name="Arrow" type="Node2D" parent="."]
+
+[node name="ArrowShape" type="Polygon2D" parent="Arrow"]
+color = Color(1, 0.85, 0.4, 1)
+polygon = PackedVector2Array(26, 0, -10, -16, -2, 0, -10, 16)
+
+[node name="ArrowGlow" type="Polygon2D" parent="Arrow"]
+modulate = Color(1, 0.9, 0.5, 0.35)
+polygon = PackedVector2Array(32, 0, -16, -22, -4, 0, -16, 22)
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_body_entered"]

@@ -3,7 +3,6 @@ extends Control
 const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
 
 @onready var _main_panel: Control = $MainPanel
-@onready var _tutorial_panel: Control = $TutorialPanel
 @onready var _settings_panel: Control = $SettingsPanel
 @onready var _play_button: Button = $MainPanel/PlayButton
 @onready var _volume_slider: HSlider = $SettingsPanel/Content/VolumeRow/VolumeSlider
@@ -15,10 +14,9 @@ const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 9
 
 func _ready() -> void:
 	$MainPanel/PlayButton.pressed.connect(_on_play_pressed)
-	$MainPanel/TutorialButton.pressed.connect(show_panel.bind("tutorial"))
+	$MainPanel/TutorialButton.pressed.connect(_on_tutorial_pressed)
 	$MainPanel/SettingsButton.pressed.connect(show_panel.bind("settings"))
 	$MainPanel/ExitButton.pressed.connect(_on_exit_pressed)
-	$TutorialPanel/Content/TutorialBack.pressed.connect(show_panel.bind("main"))
 	$SettingsPanel/Content/SettingsBack.pressed.connect(show_panel.bind("main"))
 
 	for res in RESOLUTIONS:
@@ -46,12 +44,15 @@ func _ready() -> void:
 
 func show_panel(panel_name: String) -> void:
 	_main_panel.visible = panel_name == "main"
-	_tutorial_panel.visible = panel_name == "tutorial"
 	_settings_panel.visible = panel_name == "settings"
 
 
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+func _on_tutorial_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/levels/tutorial_level.tscn")
 
 
 func _on_exit_pressed() -> void:

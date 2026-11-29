@@ -210,6 +210,34 @@ text = "2:00"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="TutorialPanel" type="Panel" parent="."]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -178.0
+offset_right = -16.0
+offset_bottom = -44.0
+grow_vertical = 0
+
+[node name="TutorialPrompt" type="Label" parent="TutorialPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 16.0
+offset_right = -28.0
+offset_bottom = -16.0
+theme_override_fonts/font = ExtResource("3_orbitron")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0, 1)
+theme_override_constants/outline_size = 8
+text = "TUTORIAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="EscapeLabel" type="Label" parent="." unique_id=1039070277]
 visible = false
 offset_left = 234.0
