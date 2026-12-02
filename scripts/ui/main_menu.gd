@@ -1,6 +1,7 @@
 extends Control
 
 const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
+const MENU_MUSIC := preload("res://assets/music/looool.wav")
 
 @onready var _main_panel: Control = $MainPanel
 @onready var _settings_panel: Control = $SettingsPanel
@@ -10,6 +11,8 @@ const RESOLUTIONS := [Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 9
 @onready var _skin_option: OptionButton = $SettingsPanel/Content/SkinRow/SkinOption
 @onready var _fullscreen_check: CheckBox = $SettingsPanel/Content/FullscreenCheck
 @onready var _auto_fire_check: CheckBox = $SettingsPanel/Content/AutoFireCheck
+
+var _menu_music: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -39,6 +42,16 @@ func _ready() -> void:
 	_auto_fire_check.toggled.connect(_on_auto_fire_toggled)
 
 	show_panel("main")
+
+	_menu_music = AudioStreamPlayer.new()
+	var stream: AudioStreamWAV = MENU_MUSIC.duplicate()
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	_menu_music.stream = stream
+	_menu_music.volume_db = -8.0
+	_menu_music.bus = "Master"
+	add_child(_menu_music)
+	_menu_music.play()
+
 	_play_button.grab_focus()
 
 
@@ -48,10 +61,19 @@ func show_panel(panel_name: String) -> void:
 
 
 func _on_play_pressed() -> void:
+	LevelMain.level_index = 0
+	RunData.reset()
+	PowerUps.reset()
+	LevelMain.level_index = 0
+	Weapons.equipped = Weapons.PISTOL
+	Weapons.owned = [Weapons.PISTOL]
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func _on_tutorial_pressed() -> void:
+	LevelMain.level_index = 0
+	Weapons.equipped = Weapons.PISTOL
+	Weapons.owned = [Weapons.PISTOL]
 	get_tree().change_scene_to_file("res://scenes/levels/tutorial_level.tscn")
 
 

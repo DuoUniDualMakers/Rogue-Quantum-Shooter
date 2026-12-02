@@ -1,16 +1,15 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://drfgbrpsvj7ju"]
 
 [ext_resource type="Script" uid="uid://bist7wqnviosi" path="res://scripts/enemy_basic.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/units/enemy_viewport.tscn" id="2_viewport"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fast"]
-size = Vector2(14, 14)
+size = Vector2(18, 40)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_enemy"]
 viewport_path = NodePath("EnemyViewport")
-local_to_scene = true
 
-[node name="EnemyFast" type="CharacterBody2D"]
+[node name="EnemyFast" type="CharacterBody2D" unique_id=2089252169]
 script = ExtResource("1_script")
 speed = 220.0
 detection_range = 700.0
@@ -20,11 +19,12 @@ xp_value = 15.0
 model_path = "res://assets/3d/quaternius/characters/Goblin_Male.gltf"
 model_scale = 0.5
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=648378307]
 shape = SubResource("RectangleShape2D_fast")
 
-[node name="EnemyViewport" parent="." instance=ExtResource("2_viewport")]
+[node name="EnemyViewport" parent="." unique_id=1857914010 instance=ExtResource("2_viewport")]
 
-[node name="EnemySprite" type="Sprite2D" parent="."]
+[node name="EnemySprite" type="Sprite2D" parent="." unique_id=635414153]
+position = Vector2(0, 10)
 scale = Vector2(0.5, 0.5)
 texture = SubResource("ViewportTexture_enemy")

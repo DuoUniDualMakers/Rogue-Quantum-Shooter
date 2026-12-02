@@ -1,13 +1,13 @@
-[gd_scene load_steps=5 format=3 uid="uid://dah1na7u6tugk"]
+[gd_scene format=3 uid="uid://dah1na7u6tugk"]
 
 [ext_resource type="Script" uid="uid://bist7wqnviosi" path="res://scripts/enemy_basic.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/units/enemy_viewport.tscn" id="2_viewport"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hf8mt"]
+size = Vector2(20, 50)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_enemy"]
 viewport_path = NodePath("EnemyViewport")
-local_to_scene = true
 
 [node name="EnemyBasic" type="CharacterBody2D" unique_id=1371664927]
 script = ExtResource("1_script")
@@ -15,8 +15,9 @@ script = ExtResource("1_script")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=578193908]
 shape = SubResource("RectangleShape2D_hf8mt")
 
-[node name="EnemyViewport" parent="." instance=ExtResource("2_viewport")]
+[node name="EnemyViewport" parent="." unique_id=447985408 instance=ExtResource("2_viewport")]
 
-[node name="EnemySprite" type="Sprite2D" parent="."]
+[node name="EnemySprite" type="Sprite2D" parent="." unique_id=354985470]
+position = Vector2(0, 13)
 scale = Vector2(0.5, 0.5)
 texture = SubResource("ViewportTexture_enemy")

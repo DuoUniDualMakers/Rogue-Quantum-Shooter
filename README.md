@@ -61,16 +61,16 @@ The player starts in |1⟩ (represents "alive" state).The first enemy hit on the
 Basically 4 States:
 
   |0⟩ - represents "dead" state, end of game
-    
+	
   |+⟩ - represents superposition, the "doomed" phase
    
-    
+	
   |-⟩ - represents superposition, the "safe" phase
   
-    
+	
   |1⟩ - represents "alive" state, stable
   
-    
+	
   |+⟩ and |-⟩ will look the same to a direct alive/dead measurement (50/50). They differ only in relative phase, and that is hidden difference decides what happens at the level Gate
 
   
@@ -105,15 +105,15 @@ Basically 4 States:
   
   >Entanglement
    
-    
+	
   Entangle Bullet Skill:
-    
-      
+	
+	  
   You entangle yourself with an enemy: PLAYER ←────────→ ENEMY. For example If the enemy is measured into 0, you become 1.
-      High Luck → strongly favors Player |1⟩ / Enemy |0⟩ 
-      Low Luck → much more dangerous 
-      Successful entanglement → enemy dies, player remains stable 
-      Failed entanglement → player collapses to |0⟩ and the run ends
+	  High Luck → strongly favors Player |1⟩ / Enemy |0⟩ 
+	  Low Luck → much more dangerous 
+	  Successful entanglement → enemy dies, player remains stable 
+	  Failed entanglement → player collapses to |0⟩ and the run ends
 
  > Idea for the second play mode:   
   
@@ -153,7 +153,7 @@ Basically 4 States:
 
 	
   Order matters. Gate sequences are not commutative (if H then Z phase flip doesn't equivalent to Z and then H gates)
-    
+	
 
 >Gameplay and Rules:
 

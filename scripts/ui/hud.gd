@@ -1,6 +1,11 @@
 class_name Hud
 extends CanvasLayer
 
+var _powerup_overlay: ColorRect
+var _powerup_cards: HBoxContainer
+var _pending_powerup_player: Node
+var _pending_powerup_choices: int = 0
+
 const URGENT_TIME := 15.0
 const STATE_STYLE := {
 	QuantumState.State.ALIVE: ["|1>", "ALIVE", Color(0.45, 1.0, 0.6, 1.0)],
@@ -24,6 +29,7 @@ const STATE_STYLE := {
 @onready var _weapons_grid: GridContainer = $InventoryWeapons/WeaponsGrid
 @onready var _level_up_label: Label = $LevelUpLabel
 @onready var _level_up_burst: GPUParticles2D = $LevelUpBurst
+var _level_index_label: Label
 @onready var _tutorial_prompt: Label = $TutorialPanel/TutorialPrompt
 @onready var _tutorial_panel: Panel = $TutorialPanel
 @onready var escape_label: Label = $EscapeLabel
@@ -54,6 +60,7 @@ var original_label_pos: Vector2
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	entanglement_timer = Timer.new()
 	entanglement_timer.one_shot = true
 	entanglement_timer.wait_time = 1.5
@@ -74,7 +81,25 @@ func _ready() -> void:
 	_xp_level_chip.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 0.85, 1.0, 1.0), 0.22))
 	_luck_widget.visible = false
 	_weapon_icon.texture = Weapons.equipped.texture
+	for weapon in Weapons.owned:
+		if weapon != Weapons.equipped:
+			add_weapon_icon(weapon.texture)
 	_tutorial_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 1.0, 0.62, 1.0), 0.22))
+	_tutorial_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.35, 1.0, 0.62, 1.0), 0.22))
+
+	_level_index_label = Label.new()
+	_level_index_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_level_index_label.add_theme_font_override("font", FLIP_FONT)
+	_level_index_label.add_theme_font_size_override("font_size", 18)
+	_level_index_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.62, 1.0))
+	_level_index_label.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.07, 1.0))
+	_level_index_label.add_theme_constant_override("outline_size", 8)
+	_level_index_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_level_index_label.offset_left = -240
+	_level_index_label.offset_right = -8
+	_level_index_label.offset_top = 105
+	_level_index_label.offset_bottom = 44
+	add_child(_level_index_label)
 
 
 func _process(_delta: float) -> void:
@@ -166,6 +191,7 @@ func update_x_gate_charges(amount: int) -> void:
 
 func show_game_over() -> void:
 	_game_over_label.visible = true
+	_game_over_label.text = "GAME OVER\nPress R to restart"
 
 func update_xp(xp: float, xp_needed: float, level: int) -> void:
 	_xp_bar.value = xp / xp_needed * 100.0
@@ -276,3 +302,200 @@ func _on_glitch_timer_timeout() -> void:
 		tween.tween_property(escape_label, "modulate", Color(1, 1, 1, 1), 0.05) # Back to normal
 		tween.tween_property(escape_label, "position", original_label_pos, 0.05)
 		
+
+
+func show_hadamard_apply() -> void:
+	_level_up_label.visible = true
+	_level_up_label.modulate.a = 1.0
+	_level_up_label.scale = Vector2(0.5, 0.5)
+	_level_up_label.text = "HADAMARD GATE"
+	_level_up_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.4, 1.0))
+	_level_up_burst.restart()
+	var tween := create_tween()
+	tween.tween_property(_level_up_label, "scale", Vector2.ONE, 0.35) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func show_hadamard_result(before: QuantumState.State, after: QuantumState.State) -> void:
+	var before_sym: String = STATE_STYLE.get(before, STATE_STYLE[QuantumState.State.DEAD])[0]
+	var after_sym: String = STATE_STYLE.get(after, STATE_STYLE[QuantumState.State.DEAD])[0]
+	var is_dead := after == QuantumState.State.DEAD
+
+	_level_up_burst.restart()
+	_level_up_label.visible = true
+	_level_up_label.modulate.a = 1.0
+	_level_up_label.scale = Vector2(1.8, 1.8)
+
+	if is_dead:
+		_level_up_label.text = "QUANTUM COLLAPSE!\n%s  ->  %s" % [before_sym, after_sym]
+		_level_up_label.add_theme_color_override("font_color", Color(1.0, 0.15, 0.15, 1.0))
+	else:
+		_level_up_label.text = "COLLAPSE AVERTED!\n%s  ->  %s" % [before_sym, after_sym]
+		_level_up_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.6, 1.0))
+
+	var tween := create_tween()
+	tween.tween_property(_level_up_label, "scale", Vector2.ONE, 0.4) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	if is_dead:
+		var flash := create_tween().set_loops(4)
+		flash.tween_property(_level_up_label, "modulate:a", 0.35, 0.08)
+		flash.tween_property(_level_up_label, "modulate:a", 1.0, 0.08)
+	else:
+		tween.tween_interval(1.0)
+		tween.tween_property(_level_up_label, "modulate:a", 0.0, 0.35)
+		tween.tween_callback(_level_up_label.hide)
+
+
+func hide_escape_label() -> void:
+	escape_label.visible = false
+	glitch_timer.stop()
+	escape_label.modulate = Color(1, 1, 1, 1)
+	escape_label.position = original_label_pos
+
+func show_level_index(index: int) -> void:
+	_level_index_label.text = "LEVEL %d" % (index + 1)
+
+
+# --- Roguelike level-up cards ---
+
+func queue_powerup_choice(player: Node) -> void:
+	_pending_powerup_player = player
+	_pending_powerup_choices += 1
+	if _powerup_overlay == null or not _powerup_overlay.visible:
+		_show_powerup_cards()
+
+
+func _show_powerup_cards() -> void:
+	if _pending_powerup_choices <= 0 or _pending_powerup_player == null:
+		return
+
+	if _powerup_overlay == null:
+		_create_powerup_overlay()
+
+	for child in _powerup_cards.get_children():
+		child.queue_free()
+
+	var cards: Array = PowerUps.roll(3)
+	if cards.is_empty():
+		_finish_powerup_choice()
+		return
+
+	for card in cards:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(220.0, 250.0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		button.text = "%s\n\n%s\n\n%s" % [
+			str(card.get("tag", "UPGRADE")),
+			str(card.get("title", "UNKNOWN")),
+			str(card.get("desc", ""))
+		]
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.add_theme_font_override("font", FLIP_FONT)
+		button.add_theme_font_size_override("font_size", 13)
+		button.add_theme_color_override("font_color", Color(0.94, 0.97, 0.92, 1.0))
+		button.add_theme_color_override("font_hover_color", Color.WHITE)
+		button.add_theme_color_override("font_pressed_color", Color.WHITE)
+		button.add_theme_color_override("font_focus_color", Color.WHITE)
+
+		var card_color: Color = card.get("color", Color.WHITE)
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.035, 0.065, 0.06, 0.98)
+		normal.border_color = card_color
+		normal.set_border_width_all(3)
+		normal.set_corner_radius_all(12)
+		normal.shadow_size = 14
+		normal.shadow_color = Color(card_color, 0.35)
+		var hover := normal.duplicate() as StyleBoxFlat
+		hover.bg_color = Color(0.08, 0.13, 0.11, 1.0)
+		hover.shadow_size = 22
+		var pressed := normal.duplicate() as StyleBoxFlat
+		pressed.bg_color = Color(0.12, 0.18, 0.15, 1.0)
+		button.add_theme_stylebox_override("normal", normal)
+		button.add_theme_stylebox_override("hover", hover)
+		button.add_theme_stylebox_override("pressed", pressed)
+		button.add_theme_stylebox_override("focus", normal)
+		button.pressed.connect(_on_powerup_selected.bind(str(card.id)))
+		_powerup_cards.add_child(button)
+
+	_powerup_overlay.visible = true
+	get_tree().paused = true
+
+
+func _create_powerup_overlay() -> void:
+	_powerup_overlay = ColorRect.new()
+	_powerup_overlay.name = "PowerUpOverlay"
+	_powerup_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_powerup_overlay.color = Color(0.005, 0.015, 0.02, 0.88)
+	_powerup_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_powerup_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_powerup_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_powerup_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(760.0, 340.0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.055, 0.05, 0.98)
+	panel_style.border_color = Color(0.35, 1.0, 0.62, 0.8)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(16)
+	panel_style.shadow_size = 24
+	panel_style.shadow_color = Color(0.2, 1.0, 0.55, 0.2)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	panel.add_child(margin)
+
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 20)
+	margin.add_child(layout)
+
+	var heading := Label.new()
+	heading.text = "LEVEL UP  //  CHOOSE ONE"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font", FLIP_FONT)
+	heading.add_theme_font_size_override("font_size", 18)
+	heading.add_theme_color_override("font_color", Color(0.35, 1.0, 0.62, 1.0))
+	layout.add_child(heading)
+
+	_powerup_cards = HBoxContainer.new()
+	_powerup_cards.add_theme_constant_override("separation", 14)
+	_powerup_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(_powerup_cards)
+
+
+func _on_powerup_selected(id: String) -> void:
+	if _pending_powerup_player == null:
+		return
+
+	PowerUps.take(id, _pending_powerup_player)
+	_pending_powerup_choices -= 1
+	_powerup_overlay.visible = false
+
+	if _pending_powerup_choices > 0:
+		_show_powerup_cards()
+	else:
+		_pending_powerup_player = null
+		get_tree().paused = false
+
+
+func _finish_powerup_choice() -> void:
+	_pending_powerup_choices = maxi(0, _pending_powerup_choices - 1)
+	_powerup_overlay.visible = false
+	if _pending_powerup_choices > 0:
+		_show_powerup_cards()
+	else:
+		_pending_powerup_player = null
+		get_tree().paused = false

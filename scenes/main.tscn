@@ -7,8 +7,8 @@
 [ext_resource type="PackedScene" uid="uid://b3meyv46yf8vy" path="res://scenes/ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" uid="uid://d0haaogq0oolu" path="res://scenes/EntangleBullet.tscn" id="4_o6xl0"]
 [ext_resource type="Script" uid="uid://cyver3v1311m2" path="res://scripts/enemy_spawner.gd" id="6_tefeu"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_fast.tscn" id="7_fast"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="8_shooter"]
+[ext_resource type="PackedScene" uid="uid://drfgbrpsvj7ju" path="res://scenes/enemies/enemy_fast.tscn" id="7_fast"]
+[ext_resource type="PackedScene" uid="uid://cvr0qtpmh8olp" path="res://scenes/enemies/enemy_shooter.tscn" id="8_shooter"]
 
 [node name="Main" type="Node2D" unique_id=152224057]
 script = ExtResource("3_main")
@@ -30,3 +30,5 @@ spawn_weights = Array[float]([5.0, 3.0, 2.0])
 wait_time = 120.0
 one_shot = true
 autostart = true
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=1063383608]

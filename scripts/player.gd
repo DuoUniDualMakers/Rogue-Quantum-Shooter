@@ -1,3 +1,4 @@
+
 extends CharacterBody2D
 
 @onready var muzzle: Marker2D = $Gun/Muzzle
@@ -6,6 +7,7 @@ extends CharacterBody2D
 @onready var gun_sound: AudioStreamPlayer2D = $Gun/GunSound
 @onready var bullet_particles: GPUParticles2D = $Gun/BulletParticles
 
+var invulnerable: bool = false
 
 const BULLET_PARTICLE = preload("uid://bcd2khv5ox1be")
 
@@ -27,7 +29,9 @@ var facing_direction: Vector2i = Vector2i(0, 1) # Defaults to facing DOWN in gri
 
 @onready var hud: Hud = get_tree().current_scene.get_node("HUD")
 
-var x_gate_charges: int = 5
+var x_gate_charges: int:
+	get: return RunData.x_gate_charges
+	set(value): RunData.x_gate_charges = value
 
 var fire_timer: float = 0.0
 
@@ -40,9 +44,17 @@ signal luck_filled
 const XP_BASE := 25.0
 const XP_STEP := 25.0
 
-var xp := 0.0
-var level := 1
-var xp_needed := 25.0
+var xp: float:
+	get: return RunData.xp
+	set(value): RunData.xp = value
+
+var level: int:
+	get: return RunData.level
+	set(value): RunData.level = value
+
+var xp_needed: float:
+	get: return RunData.xp_needed
+	set(value): RunData.xp_needed = value
 
 var _rng := RandomNumberGenerator.new()
 var _quantum: QuantumState
@@ -51,16 +63,30 @@ var _time_since_kill := 0.0
 var _gun_angle := 0.0
 var _last_state: QuantumState.State = QuantumState.State.ALIVE
 
+var _weapon_sound: AudioStreamPlayer2D
+
 
 func _ready() -> void:
 	_rng.randomize()
 	_quantum = QuantumState.new(_rng)
 	_luck.filled.connect(_on_luck_filled)
-	fire_rate = Weapons.equipped.fire_rate
+	fire_rate = PowerUps.fire_rate(Weapons.equipped)
 	hero_3d.set_skin(Settings.hero_model_path())
-	hero_3d.add_gun(
-		Weapons.equipped.mesh, 0,
-		Weapons.equipped.get("yaw", 0.0), Weapons.equipped.get("scale_mult", 1.0))
+	for weapon in Weapons.owned:
+		var slot: int = Weapons.owned.find(weapon)
+		hero_3d.add_gun(
+			weapon.mesh, slot,
+			weapon.get("yaw", 0.0), weapon.get("scale_mult", 1.0))
+	hero_3d.set_active_gun(Weapons.owned.find(Weapons.equipped))
+
+	_weapon_sound = AudioStreamPlayer2D.new()
+	_weapon_sound.bus = "Master"
+	_weapon_sound.volume_db = -2.0
+	_weapon_sound.max_distance = 4000.0
+	gun.add_child(_weapon_sound)
+	
+	await hud.ready
+	hud.update_x_gate_charges(x_gate_charges)
 
 func _physics_process(delta: float) -> void:
 	
@@ -78,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	
 	if (Input.is_action_pressed("shoot") or Settings.auto_fire) and fire_timer <= 0:
 		shoot()
-		fire_timer = fire_rate
+		fire_timer = PowerUps.fire_rate(Weapons.equipped)
 	
 	
 	process_movement()
@@ -96,7 +122,7 @@ func process_movement() -> void:
 	var direction := Input.get_vector("left", "right", "up", "down")
 	
 	if direction != Vector2.ZERO:
-		velocity = direction * SPEED
+		velocity = direction * SPEED * PowerUps.speed_mult()
 		last_direction = direction
 		# code for facing direction
 		if abs(direction.x) > abs(direction.y):
@@ -130,22 +156,35 @@ func process_gun(delta: float) -> void:
 
 func shoot() -> void:
 	print("Shoot called")
-	
+
+	var pellets: int = PowerUps.pellets(Weapons.equipped)
+	var spread_deg: float = Weapons.equipped.get("spread_deg", bullet_spread) # Random bullet spread
+	var per_pellet_damage: float = PowerUps.pellet_damage(Weapons.equipped)
+
 	var direction := (
 		get_global_mouse_position() - muzzle.global_position
 	).normalized()
 
-	# Random bullet spread
-	var spread := deg_to_rad(randf_range(-bullet_spread, bullet_spread))
-	direction = direction.rotated(spread)
+	for i in pellets:
+		var dir := direction.rotated(deg_to_rad(randf_range(-spread_deg, spread_deg))) # Random bullet spread
+		var bullet = bullet_scene.instantiate()
+		bullet.damage = per_pellet_damage
+		get_tree().current_scene.add_child(bullet)
+		bullet.setup(muzzle.global_position, dir)
 
-	var bullet = bullet_scene.instantiate()
-	bullet.damage = Weapons.equipped.damage
-	get_tree().current_scene.add_child(bullet)
-
-	bullet.setup(muzzle.global_position, direction)
-
-	gun_sound.play_shot()
+	var weapon_sound: AudioStream = Weapons.equipped.get("sound", null)
+	if weapon_sound != null:
+		_weapon_sound.stream = weapon_sound
+		_weapon_sound.pitch_scale = randf_range(0.9, 1.1)
+		_weapon_sound.play()
+	else:
+		gun_sound.play_shot()
+	
+	var shake_strength: float = Weapons.equipped.get("shake", 0.0)
+	if shake_strength > 0.0:
+		var parent := get_parent()
+		if parent and parent.has_method("add_shake"):
+			parent.add_shake(shake_strength, 0.18)
 
 
 func quantum_state() -> QuantumState.State:
@@ -158,8 +197,10 @@ func apply_gate(gate: QuantumState.Gate) -> void:
 
 
 func take_hit(luck: float = 0.0) -> QuantumState.State:
+	if invulnerable:
+		return _quantum.state()
 	var previous := _quantum.state()
-	var total_luck := clampf(luck + _luck.ratio(), 0.0, 1.0)
+	var total_luck := clampf(luck + _luck.ratio() + PowerUps.luck_bonus(), 0.0, 1.0)
 	var state := _quantum.resolve_hit(total_luck, _rng.randf())
 	quantum_state_changed.emit(state)
 	if state == QuantumState.State.DEAD and previous != QuantumState.State.DEAD:
@@ -173,6 +214,37 @@ func _input(event: InputEvent) -> void:
 			apply_x_gate()
 		if event.pressed and not event.echo and event.keycode == KEY_E:
 			shoot_entangle()
+		if event.pressed and not event.echo and event.keycode == KEY_Q:
+			switch_weapon()
+		if event.pressed and not event.echo and event.keycode == KEY_O:
+			select_model(Weapons.K90)
+		if event.pressed and not event.echo and event.keycode == KEY_P:
+			select_model(Weapons.AVP)
+
+func select_model(model: Dictionary) -> void:
+	if not Weapons.owned.has(model):
+		Weapons.add_weapon(model)
+		add_weapon(model)
+
+	var slot_index: int = Weapons.owned.find(model)
+	print("SELECTED: ", model.name)
+	print("OWNED: ", Weapons.owned.map(func(w): return w.name))
+	print("SLOT: ", slot_index)
+
+	Weapons.equipped = model
+	set_active_gun(slot_index)
+	fire_rate = PowerUps.fire_rate(Weapons.equipped)
+
+func switch_weapon() -> void:
+	if Weapons.owned.size() <= 1:
+		return
+
+	var current_slot: int = Weapons.owned.find(Weapons.equipped)
+	var next_slot: int = (current_slot + 1) % Weapons.owned.size()
+
+	Weapons.equipped = Weapons.owned[next_slot]
+	set_active_gun(next_slot)
+	fire_rate = PowerUps.fire_rate(Weapons.equipped)
 
 func apply_x_gate() -> void:
 	if x_gate_charges <= 0:
@@ -190,7 +262,12 @@ func apply_x_gate() -> void:
 
 	if current == QuantumState.State.DEAD and previous != QuantumState.State.DEAD:
 		died.emit()
-		
+
+func add_x_gate_charges(amount: int) -> void:
+	x_gate_charges += amount
+	if hud:
+		hud.update_x_gate_charges(x_gate_charges)
+
 func shoot_entangle() -> void:
 	if entangle_bullet_scene == null:
 		return
@@ -236,22 +313,28 @@ func on_enemy_killed(enemy_position: Vector2) -> void:
 
 
 func add_weapon(weapon: Dictionary) -> void:
+	print("ADDING MODEL: ", weapon.name)
+	print("MODEL PATH: ", weapon.mesh)
+
 	hero_3d.add_gun(
 		weapon.mesh, Weapons.owned.find(weapon),
 		weapon.get("yaw", 0.0), weapon.get("scale_mult", 1.0))
-	if hud:
+
+	if hud and weapon.get("texture") != null:
 		hud.add_weapon_icon(weapon.texture)
 
+func set_active_gun(slot_index: int) -> void:
+	hero_3d.set_active_gun(slot_index)
 
 func collect_xp(amount: float) -> void:
-	xp += amount
+	xp += amount * PowerUps.xp_mult()
 	while xp >= xp_needed:
 		xp -= xp_needed
 		level += 1
 		xp_needed = XP_BASE + XP_STEP * (level - 1)
 		levelled_up.emit(level)
 		if hud:
-			hud.show_level_up()
+			hud.queue_powerup_choice(self)
 	xp_changed.emit(xp, xp_needed)
 	if hud:
 		hud.update_xp(xp, xp_needed, level)
@@ -264,7 +347,3 @@ func _on_luck_filled() -> void:
 		quantum_state_changed.emit(_quantum.state())
 	if hud:
 		hud.show_luck_flip()
-	
-	
-	
-	

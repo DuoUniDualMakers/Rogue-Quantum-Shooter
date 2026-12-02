@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://dhfnst0dnmq5f"]
+[gd_scene format=3 uid="uid://dhfnst0dnmq5f"]
 
 [ext_resource type="Script" uid="uid://d261h24e7a3cm" path="res://scripts/player.gd" id="1_qsb7e"]
 [ext_resource type="PackedScene" uid="uid://wd3ew7gi7qlf" path="res://scenes/Bullet.tscn" id="2_jlll7"]
@@ -37,9 +37,9 @@ scale_max = 2.0
 script = ExtResource("1_qsb7e")
 bullet_scene = ExtResource("2_jlll7")
 
-[node name="HeroViewport" parent="." instance=ExtResource("10_viewport")]
+[node name="HeroViewport" parent="." unique_id=1136331563 instance=ExtResource("10_viewport")]
 
-[node name="HeroSprite" type="Sprite2D" parent="."]
+[node name="HeroSprite" type="Sprite2D" parent="." unique_id=1485214275]
 texture = SubResource("ViewportTexture_hero")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=492151803]
